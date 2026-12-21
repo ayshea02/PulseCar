@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DriveAtlas Cyber — 140 Luxury Fleet, Radar Map & 3D Garage</title>
+  <title>DriveAtlas — 140 Fleet, Normal Map & 3D Garage</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -56,12 +56,6 @@
       box-shadow: 0 32px 75px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(34, 211, 238, 0.35);
     }
     .map-flat { transform: rotateX(0deg) scale(1); transition: transform 0.5s ease; }
-    .cyber-map {
-      background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.08), #020617 75%);
-    }
-    .cyber-map .leaflet-tile-pane {
-      filter: saturate(1.35) contrast(1.22) brightness(0.88) hue-rotate(12deg);
-    }
     .leaflet-popup-content-wrapper {
       background: #020617;
       color: #f8fafc;
@@ -152,7 +146,7 @@
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-indigo-500 text-slate-950 font-black flex items-center justify-center text-sm">DA</div>
         <div>
           <div class="font-black text-lg leading-none tracking-tight">DRIVE<span class="text-cyan-400">ATLAS</span></div>
-          <div id="topSub" class="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-300/90 mt-1">140 GPS Fleet • Dark Radar</div>
+          <div id="topSub" class="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-300/90 mt-1">140 GPS Fleet • Normal Map</div>
         </div>
       </div>
 
@@ -170,6 +164,33 @@
   </header>
 
   <div class="main-shell">
+    <!-- Hero Section -->
+    <section class="max-w-7xl mx-auto px-4 pt-6 pb-2">
+      <div class="glass rounded-3xl p-7 sm:p-10 relative overflow-hidden border-cyan-400/30">
+        <div class="max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-mono">
+            <span>● BAKU & REGIONS</span>
+            <span>•</span>
+            <span>140 VEHICLES</span>
+          </div>
+          <h1 id="heroTitle" class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+            Şəhərin və bölgələrin ən çevik <span class="text-cyan-400">avtomobil paylaşımı</span>
+          </h1>
+          <p id="heroSubtitle" class="text-sm sm:text-base text-slate-300 max-w-2xl">
+            Gündəlik BYD, Toyota Camry, Hyundai və Changan modellərindən Range Rover, Porsche və Lamborghini superkarlarına qədər — bir toxunuşla seç, müddəti özün ayarla, yola çıx.
+          </p>
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a href="#fleetSection" id="heroCta" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-sm shadow-lg hover:brightness-110 transition">
+              Donanmanı Kəşf Et
+            </a>
+            <a href="#mapSection" class="px-5 py-3 rounded-2xl border border-slate-700 bg-slate-900/70 text-slate-200 font-bold text-sm hover:border-cyan-400 transition">
+              Xəritəyə Bax
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div id="tripBanner" class="hidden max-w-7xl mx-auto px-4 pt-4">
       <div class="rounded-2xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/15 to-indigo-500/20 border border-cyan-400/45 p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="text-xs sm:text-sm">
@@ -199,6 +220,7 @@
         <div class="flex flex-wrap gap-1.5 text-xs font-mono">
           <button data-cat="all" class="cat-btn px-3 py-1 rounded-lg bg-cyan-400 text-slate-950 font-bold">140 Hamısı</button>
           <button data-cat="luxury" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-amber-400/40 text-amber-300">Lüks & Super</button>
+          <button data-cat="standard" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-slate-600 text-slate-200">Gündəlik</button>
           <button data-cat="EV" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-emerald-400/40 text-emerald-300">EV</button>
           <button data-cat="BakuOnly" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">Bakı</button>
         </div>
@@ -210,12 +232,12 @@
       <div id="regionButtons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
     </section>
 
-    <section class="max-w-7xl mx-auto px-4 py-4 grid lg:grid-cols-12 gap-5">
+    <section id="mapSection" class="max-w-7xl mx-auto px-4 py-4 grid lg:grid-cols-12 gap-5">
       <div class="lg:col-span-8 glass rounded-3xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 id="mapTitle" class="font-bold text-lg">Cyber Radar 3D Trayektoriya Xəritəsi</h2>
-            <p class="text-xs text-slate-400">CartoDB Dark Matter radar təbəqəsi • 140 GPS marker • 3D perspektiv</p>
+            <h2 id="mapTitle" class="font-bold text-lg">3D Trayektoriya Xəritəsi</h2>
+            <p class="text-xs text-slate-400">OpenStreetMap • 140 GPS marker • 3D perspektiv</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <select id="fromRegion" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-semibold"></select>
@@ -227,7 +249,7 @@
 
         <div class="map-stage rounded-2xl overflow-hidden">
           <div id="mapWrap" class="map-3d rounded-2xl border border-cyan-500/35 overflow-hidden">
-            <div id="map" class="cyber-map w-full h-[390px] z-10"></div>
+            <div id="map" class="w-full h-[390px] z-10"></div>
           </div>
         </div>
       </div>
@@ -262,7 +284,7 @@
       </div>
     </section>
 
-    <section class="max-w-7xl mx-auto px-4 py-6">
+    <section id="fleetSection" class="max-w-7xl mx-auto px-4 py-6">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h2 class="text-2xl font-bold tracking-tight">GPS-li Donanma</h2>
         <div class="flex items-center gap-2">
@@ -298,6 +320,31 @@
             <button type="button" id="toggleLightsBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 font-bold">Lights</button>
             <button type="button" id="toggleLockBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold">Locked</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Müddət seçimi və uyğun qiymət -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-cyan-300">İstifadə müddətini seç</span>
+          <span id="calculatedPrice" class="font-mono font-black text-base text-emerald-300">0 ₼</span>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5 text-xs font-mono">
+          <button type="button" data-preset="1h" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-400">1s</button>
+          <button type="button" data-preset="3h" class="dur-preset py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold">3s</button>
+          <button type="button" data-preset="6h" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-400">6s</button>
+          <button type="button" data-preset="1d" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-400">1g</button>
+          <button type="button" data-preset="3d" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-400">3g</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label class="space-y-1">
+            <span class="text-slate-400">Saat (0–23)</span>
+            <input id="customHours" type="number" min="0" max="72" value="3" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono">
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">Gün (0–30)</span>
+            <input id="customDays" type="number" min="0" max="30" value="0" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono">
+          </label>
         </div>
       </div>
 
@@ -374,27 +421,30 @@
 
     const bakuSpots = ["28 May", "İçərişəhər", "Ağ Şəhər", "Gənclik", "Elmlər", "Port Baku", "Nərimanov", "Xətai", "Bulvar", "Nizami küç."];
     const catalog = [
+      // Gündəlik & SUV
+      { brand: "BYD", model: "Seal U EV", tier: "standard", type: "EV", rate: 0.34, stroke: "#34d399" },
+      { brand: "BYD", model: "Seagull", tier: "standard", type: "EV", rate: 0.24, stroke: "#2dd4bf" },
+      { brand: "Toyota", model: "Camry Hybrid", tier: "standard", type: "Hybrid", rate: 0.38, stroke: "#94a3b8" },
+      { brand: "Hyundai", model: "Tucson", tier: "standard", type: "Petrol", rate: 0.35, stroke: "#cbd5e1" },
+      { brand: "Changan", model: "UNI-V", tier: "standard", type: "Petrol", rate: 0.36, stroke: "#38bdf8" },
+      { brand: "Changan", model: "Qiyuan Q05", tier: "standard", type: "EV", rate: 0.32, stroke: "#4ade80" },
+      { brand: "Range Rover", model: "Autobiography", tier: "luxury", type: "Hybrid", rate: 1.48, stroke: "#a7f3d0" },
+      { brand: "Range Rover", model: "Sport SVR", tier: "luxury", type: "Petrol", rate: 1.38, stroke: "#6ee7b7" },
+      // Lüks & Superkarlar
       { brand: "Lamborghini", model: "Revuelto", tier: "luxury", type: "Hybrid", rate: 1.85, stroke: "#facc15" },
       { brand: "Lamborghini", model: "Huracán STO", tier: "luxury", type: "Petrol", rate: 1.95, stroke: "#fde047" },
       { brand: "Lamborghini", model: "Urus Performante", tier: "luxury", type: "Petrol", rate: 1.55, stroke: "#fbbf24" },
       { brand: "Porsche", model: "911 GT3 RS", tier: "luxury", type: "Petrol", rate: 1.65, stroke: "#38bdf8" },
-      { brand: "Porsche", model: "Panamera Turbo E-Hybrid", tier: "luxury", type: "Hybrid", rate: 1.25, stroke: "#7dd3fc" },
       { brand: "Porsche", model: "Taycan Turbo GT", tier: "luxury", type: "EV", rate: 1.30, stroke: "#22d3ee" },
       { brand: "Mercedes", model: "AMG GT 63 S", tier: "luxury", type: "Petrol", rate: 1.35, stroke: "#e2e8f0" },
       { brand: "Mercedes", model: "Maybach S680", tier: "luxury", type: "Petrol", rate: 1.75, stroke: "#f8fafc" },
-      { brand: "Mercedes", model: "G63 AMG", tier: "luxury", type: "Petrol", rate: 1.60, stroke: "#cbd5e1" },
       { brand: "BMW", model: "M8 Competition", tier: "luxury", type: "Petrol", rate: 1.22, stroke: "#60a5fa" },
-      { brand: "BMW", model: "XM Label", tier: "luxury", type: "Hybrid", rate: 1.32, stroke: "#93c5fd" },
-      { brand: "BMW", model: "i7 M70", tier: "luxury", type: "EV", rate: 1.05, stroke: "#38bdf8" },
       { brand: "Ferrari", model: "296 GTB", tier: "luxury", type: "Hybrid", rate: 2.10, stroke: "#f87171" },
       { brand: "Aston Martin", model: "DB12", tier: "luxury", type: "Petrol", rate: 1.70, stroke: "#34d399" },
       { brand: "Bentley", model: "Continental GT Speed", tier: "luxury", type: "Hybrid", rate: 1.80, stroke: "#a7f3d0" },
-      { brand: "Rolls-Royce", model: "Spectre", tier: "luxury", type: "EV", rate: 2.25, stroke: "#e0e7ff" },
-      { brand: "Tesla", model: "Model S Plaid", tier: "luxury", type: "EV", rate: 0.90, stroke: "#22d3ee" },
-      { brand: "BYD", model: "Seagull", tier: "standard", type: "EV", rate: 0.24, stroke: "#34d399" }
+      { brand: "Rolls-Royce", model: "Spectre", tier: "luxury", type: "EV", rate: 2.25, stroke: "#e0e7ff" }
     ];
 
-    // 140 avtomobil (105 Bakı, 35 bölgələr — lüks/superkar üstünlüklü)
     const cars = Array.from({ length: 140 }, (_, i) => {
       const isBaku = i < 105;
       const reg = isBaku ? regions[0] : regions[1 + (i % (regions.length - 1))];
@@ -425,6 +475,9 @@
       if (brand === "Lamborghini" || brand === "Ferrari") {
         return `${shadow}<polygon points="32,112 72,72 155,44 295,46 392,88 390,116 34,116" fill="#0f172a" stroke="${stroke}" stroke-width="3"/><polygon points="122,72 172,53 268,54 316,76" fill="rgba(250,204,21,0.22)" stroke="#fef08a" stroke-width="1.5"/>${wheel}${beam}`;
       }
+      if (brand === "Range Rover") {
+        return `${shadow}<polygon points="36,112 52,50 296,48 386,84 384,116 36,116" fill="#0f172a" stroke="${stroke}" stroke-width="3"/><polygon points="80,62 276,62 318,82 80,82" fill="rgba(167,243,208,0.2)" stroke="#a7f3d0" stroke-width="1.5"/>${wheel}${beam}`;
+      }
       if (brand === "Porsche" || brand === "Aston Martin" || brand === "Bentley") {
         return `${shadow}<path d="M40 110 Q95 54 195 45 Q298 44 386 92 L384 116 L40 116 Z" fill="#0f172a" stroke="${stroke}" stroke-width="3"/><path d="M115 72 Q188 52 278 58 L322 78 Z" fill="rgba(56,189,248,0.25)" stroke="#7dd3fc" stroke-width="1.5"/>${wheel}${beam}`;
       }
@@ -438,17 +491,18 @@
     }
 
     const i18n = {
-      az: { topSub: "140 GPS Donanma • Radar Xəritə", damageNav: "Zədə / Həll", all: "Hamısı", bookBtn: "Bron & 3D Qaraj", needCheck: "Tövsiyə: əvvəl yoxlamanı et.", checkedOk: "Yoxlama keçildi — GPS aktivdir." },
-      en: { topSub: "140 GPS Fleet • Dark Radar", damageNav: "Damage / Fix", all: "All", bookBtn: "Book & 3D Garage", needCheck: "Tip: run safety check first.", checkedOk: "Safety check passed." },
-      ru: { topSub: "140 Авто с GPS • Радар", damageNav: "Урон / Решение", all: "Все", bookBtn: "Бронь и 3D-гараж", needCheck: "Совет: пройдите проверку.", checkedOk: "Проверка пройдена." }
+      az: { topSub: "140 GPS Donanma • Normal Xəritə", damageNav: "Zədə / Həll", all: "Hamısı", bookBtn: "Bron & 3D Qaraj", needCheck: "Tövsiyə: əvvəl yoxlamanı et.", checkedOk: "Yoxlama keçildi — GPS aktivdir." },
+      en: { topSub: "140 GPS Fleet • Normal Map", damageNav: "Damage / Fix", all: "All", bookBtn: "Book & 3D Garage", needCheck: "Tip: run safety check first.", checkedOk: "Safety check passed." },
+      ru: { topSub: "140 Авто с GPS • Обычная карта", damageNav: "Урон / Решение", all: "Все", bookBtn: "Бронь и 3D-гараж", needCheck: "Совет: пройдите проверку.", checkedOk: "Проверка пройдена." }
     };
 
     let lang = "az", activeRegion = "Bakı", activeLandmark = "İçərişəhər", activeCat = "all", showAllCars = false;
     let safetyPassed = false, selectedCar = null, routeLine = null, movingMarker = null, tripTimer = null, gpsLog = [];
 
+    // Əvvəlki normal OpenStreetMap xəritəsi
     const map = L.map("map").setView([40.375, 49.855], 12);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      subdomains: "abcd", maxZoom: 19, attribution: "&copy; CARTO"
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: "&copy; OpenStreetMap"
     }).addTo(map);
 
     cars.forEach(c => {
@@ -494,6 +548,32 @@
     fromSel.onchange = updateEstimate;
     toSel.onchange = updateEstimate;
     updateEstimate();
+
+    function calcCustomPrice() {
+      if (!selectedCar) return;
+      const h = Math.max(0, Number(document.getElementById("customHours").value) || 0);
+      const d = Math.max(0, Number(document.getElementById("customDays").value) || 0);
+      const hourlyRate = Math.max(10, selectedCar.rate * 34);
+      const dailyRate = Math.max(45, hourlyRate * 6.2);
+      const total = Math.round(d * dailyRate + h * hourlyRate);
+      document.getElementById("calculatedPrice").textContent = `${total} ₼`;
+    }
+    document.getElementById("customHours").oninput = calcCustomPrice;
+    document.getElementById("customDays").oninput = calcCustomPrice;
+    document.querySelectorAll(".dur-preset").forEach(btn => {
+      btn.onclick = () => {
+        const p = btn.dataset.preset;
+        const hInput = document.getElementById("customHours");
+        const dInput = document.getElementById("customDays");
+        if (p === "1h") { hInput.value = 1; dInput.value = 0; }
+        if (p === "3h") { hInput.value = 3; dInput.value = 0; }
+        if (p === "6h") { hInput.value = 6; dInput.value = 0; }
+        if (p === "1d") { hInput.value = 0; dInput.value = 1; }
+        if (p === "3d") { hInput.value = 0; dInput.value = 3; }
+        document.querySelectorAll(".dur-preset").forEach(b => b.className = `dur-preset py-1.5 rounded-lg text-xs font-mono ${b === btn ? "bg-cyan-400 text-slate-950 font-bold" : "bg-slate-800 border border-slate-700 hover:border-cyan-400"}`);
+        calcCustomPrice();
+      };
+    });
 
     function renderLandmarks() {
       const el = document.getElementById("landmarkButtons");
@@ -543,6 +623,7 @@
       const t = i18n[lang];
       let list = activeRegion === t.all ? cars : cars.filter(c => c.region === activeRegion);
       if (activeCat === "luxury") list = list.filter(c => c.tier === "luxury");
+      if (activeCat === "standard") list = list.filter(c => c.tier === "standard");
       if (activeCat === "EV") list = list.filter(c => c.type === "EV");
       if (activeCat === "BakuOnly") list = cars.filter(c => c.region === "Bakı");
 
@@ -569,6 +650,9 @@
         document.getElementById("bookWarning").textContent = safetyPassed ? t.checkedOk : t.needCheck;
         document.getElementById("brandBadge").textContent = `${selectedCar.brand} 3D GARAGE • ${selectedCar.type}`;
         document.getElementById("brandSvg").innerHTML = buildBrandSvg(selectedCar.brand, selectedCar.stroke);
+        document.getElementById("customHours").value = 3;
+        document.getElementById("customDays").value = 0;
+        calcCustomPrice();
         unlocked = false;
         stage.classList.remove("unlocked-glow");
         document.getElementById("carLights").style.opacity = "0";
@@ -650,7 +734,6 @@
 
     document.getElementById("confirmBookBtn").onclick = () => {
       closeBook();
-      const startReg = regions.find(r => r.name === fromSel.value) || regions[0];
       const endReg = regions.find(r => r.name === toSel.value) || regions[3];
       const car = selectedCar || cars[0];
       const waypoints = buildSmoothRoute(car.coords, endReg.coords, 50);
@@ -658,13 +741,14 @@
 
       if (routeLine) map.removeLayer(routeLine);
       if (movingMarker) map.removeLayer(movingMarker);
-      routeLine = L.polyline([waypoints[0]], { color: "#34d399", weight: 5, opacity: 0.95 }).addTo(map);
+      routeLine = L.polyline([waypoints[0]], { color: "#10b981", weight: 5, opacity: 0.95 }).addTo(map);
       movingMarker = L.circleMarker(waypoints[0], { radius: 9, fillColor: "#facc15", color: "#020617", weight: 3, fillOpacity: 1 }).addTo(map);
       map.panTo(waypoints[0], { animate: true });
 
       const driver = document.getElementById("driverName").value.trim() || "Guest";
+      const priceText = document.getElementById("calculatedPrice").textContent;
       document.getElementById("tripBanner").classList.remove("hidden");
-      document.getElementById("tripSummary").textContent = `${car.name} (${driver}): ${fromSel.value} → ${toSel.value}`;
+      document.getElementById("tripSummary").textContent = `${car.name} (${driver}): ${fromSel.value} → ${toSel.value} • ${priceText}`;
       document.getElementById("qrPassText").textContent = `QR: NFC-${Math.floor(100000 + Math.random() * 900000)}`;
 
       clearInterval(tripTimer);
