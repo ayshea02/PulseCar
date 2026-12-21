@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveAZ — Dəqiqəlik Maşın İcarəsi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-black flex items-center justify-center">D</span>
+        <span class="font-bold text-lg tracking-tight">Drive<span class="text-emerald-400">AZ</span></span>
+      </div>
+      <a href="#cars" class="text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-1.5 rounded-lg transition">
+        Maşın Tap
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="max-w-5xl mx-auto px-4 py-12 text-center">
+    <span class="inline-block text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-4">
+      Bakıda İlk Carsharing Prototipi
+    </span>
+    <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">
+      Skuter kimi rahat, <span class="text-emerald-400">maşın kimi sərbəst.</span>
+    </h1>
+    <p class="text-slate-400 max-w-2xl mx-auto mt-4 text-sm sm:text-base">
+      Tətbiqdən yaxındakı maşını tap, telefonla qapını aç və yalnız sürdüyün dəqiqə qədər ödə. Parkinq və yanacaq xərci bizdən!
+    </p>
+
+    <!-- Necə işləyir? -->
+    <div class="grid sm:grid-cols-3 gap-4 mt-10 text-left">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <span class="text-emerald-400 font-bold text-sm">01 / Tap</span>
+        <p class="text-sm text-slate-300 mt-1">Xəritədə sənə ən yaxın boş maşını seç.</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <span class="text-emerald-400 font-bold text-sm">02 / Aç</span>
+        <p class="text-sm text-slate-300 mt-1">Tətbiqdən 1 kliklə bron et və qapını aç.</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <span class="text-emerald-400 font-bold text-sm">03 / Sür & Saxla</span>
+        <p class="text-sm text-slate-300 mt-1">Bitirdikdə icazəli zona içində park et.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mövcud Maşınlar -->
+  <section id="cars" class="max-w-5xl mx-auto px-4 py-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <h2 class="text-xl font-bold">Hazırda Yaxınlıqdakı Maşınlar</h2>
+      <div id="locationFilters" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div id="carsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- Qiymət Kalkulyatoru -->
+  <section class="max-w-5xl mx-auto px-4 py-8">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <h2 class="text-lg font-bold mb-1">Gediş Kalkulyatoru</h2>
+      <p class="text-xs text-slate-400 mb-4">Neçə dəqiqə sürəcəyini seç, təxmini qiyməti dərhal gör.</p>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+        <div class="flex-1">
+          <input id="minutesRange" type="range" min="10" max="180" step="5" value="30" class="w-full accent-emerald-500">
+          <div class="flex justify-between text-xs text-slate-400 mt-1">
+            <span>10 dəq</span>
+            <span id="minutesLabel" class="text-emerald-400 font-bold text-sm">30 dəqiqə</span>
+            <span>3 saat</span>
+          </div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-5 py-3 text-center min-w-[160px]">
+          <span class="text-xs text-slate-400 block">Təxmini Məbləğ</span>
+          <span id="priceLabel" class="text-2xl font-extrabold text-emerald-400">7.50 ₼</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rezervasiya Modalı -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-30 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6">
+      <h3 id="modalTitle" class="text-lg font-bold">Maşını Bron Et</h3>
+      <p id="modalSub" class="text-xs text-slate-400 mt-1 mb-4"></p>
+      <form id="bookingForm" class="space-y-3">
+        <input required type="text" placeholder="Ad və Soyad" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+        <input required type="tel" placeholder="Telefon (+994...)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800">Ləğv et</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-sm hover:bg-emerald-400">Təsdiqlə</button>
+        </div>
+      </form>
+      <p id="successMsg" class="hidden mt-4 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 text-center">
+        Uğurla bron edildi! Maşın 15 dəqiqə sizin üçün saxlanılıb.
+      </p>
+    </div>
+  </div>
+
+  <footer class="text-center text-xs text-slate-500 py-8 border-t border-slate-900 mt-6">
+    DriveAZ — Komanda Layihəsi Demo Prototipi (2026)
+  </footer>
+
+  <script>
+    const cars = [
+      { id: 1, name: "Hyundai i20", area: "28 May", rate: 0.25, fuel: "82%", type: "Benzin" },
+      { id: 2, name: "Kia Rio", area: "Elmlər", rate: 0.25, fuel: "64%", type: "Benzin" },
+      { id: 3, name: "BYD Seagull", area: "Gənclik", rate: 0.22, fuel: "91%", type: "Elektrik" },
+      { id: 4, name: "Toyota Corolla", area: "28 May", rate: 0.30, fuel: "75%", type: "Hibrid" },
+      { id: 5, name: "BYD Dolphin", area: "İçərişəhər", rate: 0.28, fuel: "88%", type: "Elektrik" },
+      { id: 6, name: "Hyundai Accent", area: "Elmlər", rate: 0.24, fuel: "55%", type: "Benzin" }
+    ];
+
+    const areas = ["Hamısı", ...new Set(cars.map(c => c.area))];
+    let activeArea = "Hamısı";
+
+    const filtersEl = document.getElementById("locationFilters");
+    const gridEl = document.getElementById("carsGrid");
+
+    function renderFilters() {
+      filtersEl.innerHTML = areas.map(a => `
+        <button onclick="setArea('${a}')" class="px-3 py-1 rounded-full text-xs border transition ${
+          a === activeArea ? 'bg-emerald-500 text-slate-950 border-emerald-500 font-semibold' : 'border-slate-700 text-slate-300 hover:border-slate-500'
+        }">${a}</button>
+      `).join("");
+    }
+
+    function setArea(a) {
+      activeArea = a;
+      renderFilters();
+      renderCars();
+    }
+
+    function renderCars() {
+      const list = activeArea === "Hamısı" ? cars : cars.filter(c => c.area === activeArea);
+      gridEl.innerHTML = list.map(c => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-emerald-400">${c.area}</span>
+              <span class="text-xs text-slate-400">${c.type} • ${c.fuel}</span>
+            </div>
+            <h3 class="font-bold text-lg mt-3">${c.name}</h3>
+            <p class="text-sm text-slate-400 mt-1"><span class="text-slate-100 font-semibold">${c.rate.toFixed(2)} ₼</span> / dəqiqə</p>
+          </div>
+          <button onclick="openModal('${c.name}', '${c.area}', ${c.rate})" class="mt-4 w-full py-2 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-sm font-semibold transition">
+            Bron et
+          </button>
+        </div>
+      `).join("");
+    }
+
+    // Kalkulyator
+    const range = document.getElementById("minutesRange");
+    const minLabel = document.getElementById("minutesLabel");
+    const priceLabel = document.getElementById("priceLabel");
+    range.oninput = () => {
+      const m = Number(range.value);
+      minLabel.textContent = `${m} dəqiqə`;
+      priceLabel.textContent = `${(m * 0.25).toFixed(2)} ₼`;
+    };
+
+    // Modal
+    const modal = document.getElementById("modal");
+    const form = document.getElementById("bookingForm");
+    const successMsg = document.getElementById("successMsg");
+
+    function openModal(name, area, rate) {
+      document.getElementById("modalTitle").textContent = name;
+      document.getElementById("modalSub").textContent = `Yer: ${area} • Tarif: ${rate.toFixed(2)} ₼/dəq`;
+      form.classList.remove("hidden");
+      successMsg.classList.add("hidden");
+      modal.classList.remove("hidden");
+    }
+    function closeModal() { modal.classList.add("hidden"); }
+
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      form.classList.add("hidden");
+      successMsg.classList.remove("hidden");
+      setTimeout(closeModal, 2200);
+    };
+
+    renderFilters();
+    renderCars();
+  </script>
+</body>
+</html>
