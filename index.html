@@ -165,9 +165,9 @@
       </div>
 
       <nav class="hidden md:flex items-center gap-6 text-xs text-slate-300">
-        <a href="#mapSection" class="hover:text-white transition">Explore</a>
-        <a href="#fleetSection" class="hover:text-white transition">The fleet</a>
-        <a href="#safetyBox" class="hover:text-white transition">How it works</a>
+        <a href="#mapSection" id="navExplore" class="hover:text-white transition">Kəşf et</a>
+        <a href="#fleetSection" id="navFleet" class="hover:text-white transition">Donanma</a>
+        <a href="#safetyBox" id="navHow" class="hover:text-white transition">Necə işləyir</a>
       </nav>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -177,70 +177,123 @@
           <button data-lang="ru" class="lang-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white">RU</button>
         </div>
         <button id="openDamageBtn" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-900 text-slate-100 border border-slate-700 hover:border-emerald-400/60 transition">
-          <span id="damageNav">Damage / Shield</span>
+          <span id="damageNav">Zədə / Qoruma</span>
         </button>
       </div>
     </div>
   </header>
 
   <div class="main-shell">
-    <!-- Creative Editorial Hero (inspired by reference screenshot) -->
+    <!-- Hero Section with realistic BYD EV silhouette -->
     <section class="max-w-7xl mx-auto px-4 pt-6 pb-2">
       <div class="hero-frame rounded-3xl overflow-hidden">
         <div class="grid lg:grid-cols-12 items-center gap-6 p-7 sm:p-10">
           <div class="lg:col-span-5 space-y-4">
             <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-emerald-400">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>Azerbaijan • Mobility Network</span>
+              <span id="heroKicker">Azərbaycan • Mobillik Şəbəkəsi</span>
             </div>
             <h1 id="heroTitle" class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.03]">
-              Your city.<br>
-              <span class="text-emerald-400">Your next move.</span>
+              Şəhərin.<br>
+              <span class="text-emerald-400">Növbəti gedişin.</span>
             </h1>
             <p id="heroSubtitle" class="text-sm sm:text-base text-slate-300 max-w-md leading-relaxed">
-              From the streets of Baku to the roads beyond. Find your car, unlock your freedom, and drive a little differently.
+              Bakının küçələrindən bölgələrə qədər. Maşını tap, müddəti özün seç və fərqli sür.
             </p>
             <div class="pt-2 flex flex-wrap items-center gap-4">
               <a href="#fleetSection" id="heroCta" class="px-5 py-3 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm hover:bg-emerald-300 transition inline-flex items-center gap-2">
-                <span>Find your drive</span>
+                <span id="heroCtaText">Maşını seç</span>
                 <span>↗</span>
               </a>
-              <span class="text-xs text-slate-400">A smarter way to move</span>
+              <span id="heroTag" class="text-xs text-slate-400">Daha ağıllı hərəkət</span>
             </div>
           </div>
 
           <div class="lg:col-span-7 relative">
-            <div class="rounded-2xl border border-emerald-400/20 bg-black/50 p-4 sm:p-6 relative overflow-hidden">
-              <div class="hidden sm:flex flex-col justify-between text-[10px] font-mono text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 space-y-8 tracking-widest" style="writing-mode:vertical-rl;">
-                <span>40.4093° N</span>
-                <span>49.8671° E</span>
+            <div class="rounded-2xl border border-emerald-400/20 bg-black/55 p-4 sm:p-6 relative overflow-hidden">
+              <div class="flex items-center justify-between text-[10px] font-mono text-emerald-300/90 mb-1">
+                <span>BYD SEAL EV • AWD</span>
+                <span class="text-slate-400">40.4093° N • 49.8671° E</span>
               </div>
-              <svg viewBox="0 0 640 250" class="w-full h-48 sm:h-60 drop-shadow-[0_24px_30px_rgba(16,185,129,0.22)]">
+              <!-- Detailed BYD Seal / Han EV vector showcase -->
+              <svg viewBox="0 0 680 265" class="w-full h-52 sm:h-64 drop-shadow-[0_26px_34px_rgba(16,185,129,0.24)]">
                 <defs>
-                  <linearGradient id="carBody" x1="0" y1="0" x2="1" y2="0.4">
-                    <stop offset="0%" stop-color="#475569"/>
-                    <stop offset="45%" stop-color="#cbd5e1"/>
-                    <stop offset="78%" stop-color="#94a3b8"/>
-                    <stop offset="100%" stop-color="#334155"/>
-                  </linearGradient>
-                  <linearGradient id="glassRoof" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#0f172a"/>
+                  <linearGradient id="bydPaint" x1="0%" y1="15%" x2="100%" y2="85%">
+                    <stop offset="0%" stop-color="#334155"/>
+                    <stop offset="28%" stop-color="#e2e8f0"/>
+                    <stop offset="56%" stop-color="#cbd5e1"/>
+                    <stop offset="82%" stop-color="#64748b"/>
                     <stop offset="100%" stop-color="#1e293b"/>
                   </linearGradient>
+                  <linearGradient id="bydGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#020617"/>
+                    <stop offset="65%" stop-color="#0f172a"/>
+                    <stop offset="100%" stop-color="#1e293b"/>
+                  </linearGradient>
+                  <linearGradient id="floorGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="transparent"/>
+                    <stop offset="50%" stop-color="rgba(16,185,129,0.35)"/>
+                    <stop offset="100%" stop-color="transparent"/>
+                  </linearGradient>
                 </defs>
-                <ellipse cx="330" cy="222" rx="255" ry="16" fill="rgba(16,185,129,0.18)"/>
-                <path d="M52 178 Q84 138 168 112 Q245 64 358 66 Q456 68 538 124 L602 150 L594 188 L56 188 Z" fill="url(#carBody)" stroke="#e2e8f0" stroke-width="1.5"/>
-                <path d="M188 114 Q256 76 354 78 Q422 80 486 122 L205 124 Z" fill="url(#glassRoof)" stroke="#94a3b8" stroke-width="1.2"/>
-                <path d="M532 132 L600 148 L576 160 L526 146 Z" fill="#ecfdf5" opacity="0.9"/>
-                <g transform="translate(174,178)">
-                  <circle r="43" fill="#090d16" stroke="#cbd5e1" stroke-width="4"/>
-                  <circle r="27" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-                  <path d="M0-24 L0 24 M-24 0 L24 0 M-17-17 L17 17 M-17 17 L17-17" stroke="#e2e8f0" stroke-width="3"/>
+
+                <!-- Ground reflection -->
+                <ellipse cx="345" cy="236" rx="285" ry="17" fill="url(#floorGlow)"/>
+                <line x1="65" y1="236" x2="625" y2="236" stroke="rgba(148,163,184,0.22)" stroke-width="1.5"/>
+
+                <!-- Lower side skirt & aero diffuser -->
+                <path d="M82 204 L608 204 L622 192 L58 190 Z" fill="#090d16"/>
+
+                <!-- Fastback BYD body -->
+                <path d="M52 184
+                         C62 156, 98 134, 152 122
+                         C212 88, 286 67, 376 68
+                         C448 69, 496 96, 542 124
+                         L628 148
+                         C636 154, 638 172, 628 194
+                         L566 196
+                         C558 145, 456 144, 444 198
+                         L246 198
+                         C234 144, 132 145, 124 198
+                         L58 196 Z"
+                      fill="url(#bydPaint)" stroke="#f8fafc" stroke-width="1.4"/>
+
+                <!-- Sculpted shoulder crease -->
+                <path d="M74 166 Q245 144 435 144 Q555 144 624 156" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="2.2"/>
+                <path d="M188 124 L518 125" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+
+                <!-- Cabin glasshouse -->
+                <path d="M174 121
+                         C232 90, 294 74, 374 75
+                         C432 76, 476 98, 514 123
+                         L368 123 L364 84 L356 123 L184 123 Z"
+                      fill="url(#bydGlass)" stroke="#94a3b8" stroke-width="1.2"/>
+
+                <!-- Flush door handles -->
+                <rect x="292" y="148" width="24" height="4" rx="2" fill="#0f172a"/>
+                <rect x="394" y="148" width="24" height="4" rx="2" fill="#0f172a"/>
+
+                <!-- Ocean-wave LED headlight -->
+                <path d="M558 134 L628 149 L602 162 L548 146 Z" fill="#ecfdf5"/>
+                <path d="M562 138 L624 150" stroke="#34d399" stroke-width="3.2" stroke-linecap="round"/>
+
+                <!-- Rear LED light bar accent -->
+                <path d="M57 156 L104 152" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
+
+                <!-- Front wheel (BYD turbine alloy) -->
+                <g transform="translate(505, 194)">
+                  <circle r="44" fill="#05070c" stroke="#cbd5e1" stroke-width="3.5"/>
+                  <circle r="34" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+                  <circle r="13" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                  <path d="M0-32 L11-11 M28-15 L12-4 M30 13 L10 7 M11 30 L3 12 M-18 26 L-8 10 M-31-4 L-12-2" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/>
                 </g>
-                <g transform="translate(496,178)">
-                  <circle r="43" fill="#090d16" stroke="#cbd5e1" stroke-width="4"/>
-                  <circle r="27" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-                  <path d="M0-24 L0 24 M-24 0 L24 0 M-17-17 L17 17 M-17 17 L17-17" stroke="#e2e8f0" stroke-width="3"/>
+
+                <!-- Rear wheel -->
+                <g transform="translate(185, 194)">
+                  <circle r="44" fill="#05070c" stroke="#cbd5e1" stroke-width="3.5"/>
+                  <circle r="34" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+                  <circle r="13" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                  <path d="M0-32 L11-11 M28-15 L12-4 M30 13 L10 7 M11 30 L3 12 M-18 26 L-8 10 M-31-4 L-12-2" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/>
                 </g>
               </svg>
             </div>
@@ -265,11 +318,11 @@
 
         <div class="border-t border-slate-800/90 px-7 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
           <div class="flex flex-wrap items-center gap-6">
-            <span><b class="text-white text-sm">140</b> <span class="text-slate-400">cars online</span></span>
-            <span><b class="text-white text-sm">08</b> <span class="text-slate-400">regions connected</span></span>
-            <span><b class="text-emerald-400 text-sm">EV</b> <span class="text-slate-400">electric & luxury fleet</span></span>
+            <span><b class="text-white text-sm">140</b> <span id="statCars" class="text-slate-400">maşın onlayn</span></span>
+            <span><b class="text-white text-sm">08</b> <span id="statRegions" class="text-slate-400">bölgə bağlıdır</span></span>
+            <span><b class="text-emerald-400 text-sm">EV</b> <span id="statFleet" class="text-slate-400">elektrik və lüks donanma</span></span>
           </div>
-          <div class="text-emerald-400">● NETWORK LIVE &nbsp;/&nbsp; AZ-001</div>
+          <div id="statLive" class="text-emerald-400">● ŞƏBƏKƏ AKTİV &nbsp;/&nbsp; AZ-001</div>
         </div>
       </div>
     </section>
@@ -292,14 +345,14 @@
 
     <div id="summaryBanner" class="hidden max-w-7xl mx-auto px-4 pt-4">
       <div class="glass rounded-2xl p-3.5 flex items-center justify-between text-xs sm:text-sm border-emerald-400/40">
-        <div><b class="text-emerald-400">Səfər Yekunu:</b> <span id="summaryStats" class="font-mono text-slate-200"></span></div>
+        <div><b id="summaryLabel" class="text-emerald-400">Səfər Yekunu:</b> <span id="summaryStats" class="font-mono text-slate-200"></span></div>
         <button onclick="document.getElementById('summaryBanner').classList.add('hidden')" class="font-bold px-2 text-slate-400 hover:text-white">✕</button>
       </div>
     </div>
 
     <section class="max-w-7xl mx-auto px-4 pt-5 pb-2">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-        <h2 class="text-sm font-mono uppercase tracking-widest text-emerald-300">Bakı Zonaları (Şəkilli Düymələr)</h2>
+        <h2 id="zonesTitle" class="text-sm font-mono uppercase tracking-widest text-emerald-300">Bakı Zonaları (Şəkilli Düymələr)</h2>
         <div class="flex flex-wrap gap-1.5 text-xs font-mono">
           <button data-cat="all" class="cat-btn px-3 py-1 rounded-lg bg-emerald-400 text-slate-950 font-bold">140 Hamısı</button>
           <button data-cat="luxury" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-amber-400/40 text-amber-300">Lüks & Super</button>
@@ -320,7 +373,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 id="mapTitle" class="font-bold text-lg">3D Trayektoriya Xəritəsi</h2>
-            <p class="text-xs text-slate-400">OpenStreetMap • 140 GPS marker • 3D perspektiv</p>
+            <p id="mapSub" class="text-xs text-slate-400">OpenStreetMap • 140 GPS marker • 3D perspektiv</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <select id="fromRegion" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-semibold"></select>
@@ -340,7 +393,7 @@
       <div id="safetyBox" class="lg:col-span-4 space-y-4">
         <div class="glass rounded-3xl p-5">
           <div class="flex items-center justify-between">
-            <h2 class="font-bold text-base">Təhlükəsizlik Yoxlaması</h2>
+            <h2 id="safetyTitle" class="font-bold text-base">Təhlükəsizlik Yoxlaması</h2>
             <span id="safetyBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-slate-600 bg-slate-800 text-slate-300">PENDING</span>
           </div>
           <div class="mt-3 space-y-2 text-xs font-mono">
@@ -355,13 +408,13 @@
         </div>
 
         <div class="glass rounded-3xl p-5 text-xs space-y-2.5">
-          <div class="font-bold uppercase tracking-wider text-emerald-300">Marşrut və Tarif</div>
-          <div class="flex justify-between"><span class="text-slate-400">Məsafə:</span><span id="estDist" class="font-mono font-bold">—</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Təxmini vaxt:</span><span id="estTime" class="font-mono font-bold">—</span></div>
+          <div id="routeTitle" class="font-bold uppercase tracking-wider text-emerald-300">Marşrut və Tarif</div>
+          <div class="flex justify-between"><span id="lblDist" class="text-slate-400">Məsafə:</span><span id="estDist" class="font-mono font-bold">—</span></div>
+          <div class="flex justify-between"><span id="lblTime" class="text-slate-400">Təxmini vaxt:</span><span id="estTime" class="font-mono font-bold">—</span></div>
           <div class="grid grid-cols-3 gap-2 pt-2">
-            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-center"><div class="text-[10px] text-slate-400">Dəqiqə</div><div id="fareMin" class="font-mono font-black">—</div></div>
-            <div class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-2 text-center"><div class="text-[10px] text-emerald-300 font-bold">1 Saat</div><div id="fareHour" class="font-mono font-black text-emerald-300">—</div></div>
-            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-center"><div class="text-[10px] text-slate-400">Günlük</div><div id="fareDay" class="font-mono font-black">—</div></div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-center"><div id="lblMin" class="text-[10px] text-slate-400">Dəqiqə</div><div id="fareMin" class="font-mono font-black">—</div></div>
+            <div class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-2 text-center"><div id="lblHour" class="text-[10px] text-emerald-300 font-bold">1 Saat</div><div id="fareHour" class="font-mono font-black text-emerald-300">—</div></div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-center"><div id="lblDay" class="text-[10px] text-slate-400">Günlük</div><div id="fareDay" class="font-mono font-black">—</div></div>
           </div>
         </div>
       </div>
@@ -369,7 +422,7 @@
 
     <section id="fleetSection" class="max-w-7xl mx-auto px-4 py-6">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 class="text-2xl font-bold tracking-tight">GPS-li Donanma</h2>
+        <h2 id="fleetTitle" class="text-2xl font-bold tracking-tight">GPS-li Donanma</h2>
         <div class="flex items-center gap-2">
           <span id="fleetCount" class="text-xs font-mono bg-slate-800 border border-slate-700 text-emerald-300 px-3 py-1 rounded-full"></span>
           <button id="toggleAllCarsBtn" class="text-xs font-mono px-3 py-1 rounded-full border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10">Hamısını göstər</button>
@@ -383,7 +436,7 @@
     <div class="glass rounded-3xl max-w-lg w-full p-6 border-slate-600/80 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
-          <h3 class="text-xl font-bold">Bron & 3D Qaraj</h3>
+          <h3 id="modalBookTitle" class="text-xl font-bold">Bron & 3D Qaraj</h3>
           <p id="bookCarInfo" class="text-xs font-mono text-emerald-300"></p>
         </div>
         <button id="cancelBookBtn" class="text-slate-400 hover:text-white font-black text-lg px-2">✕</button>
@@ -408,7 +461,7 @@
 
       <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 space-y-2.5">
         <div class="flex items-center justify-between text-xs">
-          <span class="font-bold text-emerald-300">İstifadə müddətini seç</span>
+          <span id="lblDuration" class="font-bold text-emerald-300">İstifadə müddətini seç</span>
           <span id="calculatedPrice" class="font-mono font-black text-base text-emerald-300">0 ₼</span>
         </div>
         <div class="grid grid-cols-5 gap-1.5 text-xs font-mono">
@@ -420,11 +473,11 @@
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs">
           <label class="space-y-1">
-            <span class="text-slate-400">Saat (0–72)</span>
+            <span id="lblHours" class="text-slate-400">Saat (0–72)</span>
             <input id="customHours" type="number" min="0" max="72" value="3" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono">
           </label>
           <label class="space-y-1">
-            <span class="text-slate-400">Gün (0–30)</span>
+            <span id="lblDays" class="text-slate-400">Gün (0–30)</span>
             <input id="customDays" type="number" min="0" max="30" value="0" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono">
           </label>
         </div>
@@ -442,12 +495,12 @@
   <div id="damageModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-lg w-full p-6 border-slate-600/80 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-xl font-bold text-amber-300">Zədə və Problem Həlli</h3>
+        <h3 id="dmgTitle" class="text-xl font-bold text-amber-300">Zədə və Problem Həlli</h3>
         <button id="closeDamageBtn" class="text-slate-400 hover:text-white font-black text-lg px-2">✕</button>
       </div>
       <div class="grid sm:grid-cols-2 gap-3 text-xs">
         <div>
-          <label class="text-slate-400 block mb-1">Problem növü</label>
+          <label id="dmgTypeLbl" class="text-slate-400 block mb-1">Problem növü</label>
           <select id="dmgType" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2">
             <option value="scratch">Cızıq / Yüngül zədə</option>
             <option value="tire">Təkər / Şüşə problemi</option>
@@ -455,7 +508,7 @@
           </select>
         </div>
         <div>
-          <label class="text-slate-400 block mb-1">Qoruma paketi</label>
+          <label id="dmgPlanLbl" class="text-slate-400 block mb-1">Qoruma paketi</label>
           <select id="dmgPlan" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2">
             <option value="shield">Zero-Stress Shield (0 ₼)</option>
             <option value="basic">Standart (limitli)</option>
@@ -571,9 +624,72 @@
     }
 
     const i18n = {
-      az: { damageNav: "Zədə / Həll", all: "Hamısı", bookBtn: "Bron & 3D Qaraj", needCheck: "Tövsiyə: əvvəl yoxlamanı et.", checkedOk: "Yoxlama keçildi — GPS aktivdir." },
-      en: { damageNav: "Damage / Shield", all: "All", bookBtn: "Book & 3D Garage", needCheck: "Tip: run safety check first.", checkedOk: "Safety check passed." },
-      ru: { damageNav: "Урон / Щит", all: "Все", bookBtn: "Бронь и 3D-гараж", needCheck: "Совет: пройдите проверку.", checkedOk: "Проверка пройдена." }
+      az: {
+        navExplore: "Kəşf et", navFleet: "Donanma", navHow: "Necə işləyir", damageNav: "Zədə / Qoruma",
+        heroKicker: "Azərbaycan • Mobillik Şəbəkəsi",
+        heroTitle: 'Şəhərin.<br><span class="text-emerald-400">Növbəti gedişin.</span>',
+        heroSubtitle: "Bakının küçələrindən bölgələrə qədər. Maşını tap, müddəti özün seç və fərqli sür.",
+        heroCtaText: "Maşını seç", heroTag: "Daha ağıllı hərəkət",
+        statCars: "maşın onlayn", statRegions: "bölgə bağlıdır", statFleet: "elektrik və lüks donanma",
+        statLive: "● ŞƏBƏKƏ AKTİV &nbsp;/&nbsp; AZ-001",
+        zonesTitle: "Bakı Zonaları (Şəkilli Düymələr)",
+        mapTitle: "3D Trayektoriya Xəritəsi", mapSub: "OpenStreetMap • 140 GPS marker • 3D perspektiv",
+        safetyTitle: "Təhlükəsizlik Yoxlaması", runSafety: "Yoxlamanı Başlat",
+        routeTitle: "Marşrut və Tarif", lblDist: "Məsafə:", lblTime: "Təxmini vaxt:",
+        lblMin: "Dəqiqə", lblHour: "1 Saat", lblDay: "Günlük",
+        fleetTitle: "GPS-li Donanma", showAll: "Hamısını göstər", showLess: "İlk 16-nı göstər",
+        all: "Hamısı", bookBtn: "Bron & 3D Qaraj",
+        needCheck: "Tövsiyə: əvvəl yoxlamanı et.", checkedOk: "Yoxlama keçildi — GPS aktivdir.",
+        modalBookTitle: "Bron & 3D Qaraj", lblDuration: "İstifadə müddətini seç",
+        lblHours: "Saat (0–72)", lblDays: "Gün (0–30)",
+        driverPh: "Ad və Soyad", cancel: "Ləğv et", confirmBook: "QR Aç & Trayektoriya",
+        dmgTitle: "Zədə və Problem Həlli", dmgTypeLbl: "Problem növü", dmgPlanLbl: "Qoruma paketi",
+        dmgNotePh: "Qısa qeyd...", resolveBtn: "Avtomatik Həll Yarat", summaryLabel: "Səfər Yekunu:"
+      },
+      en: {
+        navExplore: "Explore", navFleet: "The fleet", navHow: "How it works", damageNav: "Damage / Shield",
+        heroKicker: "Azerbaijan • Mobility Network",
+        heroTitle: 'Your city.<br><span class="text-emerald-400">Your next move.</span>',
+        heroSubtitle: "From the streets of Baku to the roads beyond. Find your car, set your duration, and drive.",
+        heroCtaText: "Find your drive", heroTag: "A smarter way to move",
+        statCars: "cars online", statRegions: "regions connected", statFleet: "electric & luxury fleet",
+        statLive: "● NETWORK LIVE &nbsp;/&nbsp; AZ-001",
+        zonesTitle: "Baku Zones (Photo Buttons)",
+        mapTitle: "3D Trajectory Map", mapSub: "OpenStreetMap • 140 GPS markers • 3D perspective",
+        safetyTitle: "Safety Telemetry Check", runSafety: "Run Check",
+        routeTitle: "Route & Tariff", lblDist: "Distance:", lblTime: "Est. time:",
+        lblMin: "Minute", lblHour: "1 Hour", lblDay: "Daily",
+        fleetTitle: "GPS-Tracked Fleet", showAll: "Show all", showLess: "Show first 16",
+        all: "All", bookBtn: "Book & 3D Garage",
+        needCheck: "Tip: run safety check first.", checkedOk: "Safety check passed.",
+        modalBookTitle: "Booking & 3D Garage", lblDuration: "Choose rental duration",
+        lblHours: "Hours (0–72)", lblDays: "Days (0–30)",
+        driverPh: "Full Name", cancel: "Cancel", confirmBook: "Open QR & Trajectory",
+        dmgTitle: "Damage & Resolution", dmgTypeLbl: "Issue type", dmgPlanLbl: "Protection plan",
+        dmgNotePh: "Short note...", resolveBtn: "Generate Auto-Fix", summaryLabel: "Trip Summary:"
+      },
+      ru: {
+        navExplore: "Карта", navFleet: "Автопарк", navHow: "Как это работает", damageNav: "Урон / Щит",
+        heroKicker: "Азербайджан • Мобильная сеть",
+        heroTitle: 'Твой город.<br><span class="text-emerald-400">Твой следующий ход.</span>',
+        heroSubtitle: "От улиц Баку до регионов. Выберите авто, задайте срок аренды и отправляйтесь.",
+        heroCtaText: "Найти авто", heroTag: "Умный способ передвижения",
+        statCars: "авто онлайн", statRegions: "регионов в сети", statFleet: "электро и люкс парк",
+        statLive: "● СЕТЬ АКТИВНА &nbsp;/&nbsp; AZ-001",
+        zonesTitle: "Зоны Баку (Кнопки с фото)",
+        mapTitle: "3D Карта Траектории", mapSub: "OpenStreetMap • 140 GPS-меток • 3D-перспектива",
+        safetyTitle: "Проверка Безопасности", runSafety: "Запустить проверку",
+        routeTitle: "Маршрут и Тариф", lblDist: "Расстояние:", lblTime: "Время в пути:",
+        lblMin: "Минута", lblHour: "1 Час", lblDay: "Сутки",
+        fleetTitle: "Автопарк с GPS", showAll: "Показать все", showLess: "Показать первые 16",
+        all: "Все", bookBtn: "Бронь и 3D-гараж",
+        needCheck: "Совет: сначала пройдите проверку.", checkedOk: "Проверка пройдена.",
+        modalBookTitle: "Бронь и 3D-гараж", lblDuration: "Выберите длительность",
+        lblHours: "Часы (0–72)", lblDays: "Дни (0–30)",
+        driverPh: "Имя и Фамилия", cancel: "Отмена", confirmBook: "QR и Траектория",
+        dmgTitle: "Урон и Решение", dmgTypeLbl: "Тип проблемы", dmgPlanLbl: "Тариф защиты",
+        dmgNotePh: "Короткая заметка...", resolveBtn: "Создать решение", summaryLabel: "Итог поездки:"
+      }
     };
 
     let lang = "az", activeRegion = "Bakı", activeLandmark = "İçərişəhər", activeCat = "all", showAllCars = false;
@@ -619,7 +735,7 @@
       const km = Math.max(8, Math.round(haversineKm(r1.coords, r2.coords)));
       const mins = Math.round((km / 68) * 60);
       document.getElementById("estDist").textContent = `${km} km`;
-      document.getElementById("estTime").textContent = mins >= 60 ? `${Math.floor(mins / 60)}s ${mins % 60}d` : `${mins} dəq`;
+      document.getElementById("estTime").textContent = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
       document.getElementById("fareMin").textContent = `${(mins * 0.25).toFixed(0)} ₼`;
       document.getElementById("fareHour").textContent = `${Math.max(12, Math.round((mins / 60) * 11))} ₼`;
       document.getElementById("fareDay").textContent = `${Math.max(45, Math.round(km * 0.35))} ₼`;
@@ -694,7 +810,7 @@
 
     document.getElementById("toggleAllCarsBtn").onclick = (e) => {
       showAllCars = !showAllCars;
-      e.target.textContent = showAllCars ? "İlk 16-nı göstər" : "Hamısını göstər";
+      e.target.textContent = showAllCars ? i18n[lang].showLess : i18n[lang].showAll;
       renderCars();
     };
 
@@ -706,7 +822,7 @@
       if (activeCat === "EV") list = list.filter(c => c.type === "EV");
       if (activeCat === "BakuOnly") list = cars.filter(c => c.region === "Bakı");
 
-      document.getElementById("fleetCount").textContent = `${list.length} MAŞIN`;
+      document.getElementById("fleetCount").textContent = `${list.length}`;
       const visible = showAllCars ? list : list.slice(0, 16);
       document.getElementById("carsGrid").innerHTML = visible.map(c => `
         <div class="glass rounded-2xl p-5 flex flex-col justify-between neon-border transition">
@@ -717,7 +833,7 @@
             </div>
             <h3 class="font-bold text-lg mt-3">${c.name}</h3>
             <p class="text-xs text-slate-400">${c.region} • ${c.gpsId}</p>
-            <p class="text-sm font-mono font-bold text-white mt-2">${c.rate.toFixed(2)} ₼ / dəq</p>
+            <p class="text-sm font-mono font-bold text-white mt-2">${c.rate.toFixed(2)} ₼</p>
           </div>
           <button data-car="${c.id}" class="book-btn mt-4 w-full py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-emerald-400 hover:text-slate-950 text-xs font-bold transition">${t.bookBtn}</button>
         </div>
@@ -743,7 +859,46 @@
     function applyLang() {
       const t = i18n[lang];
       document.documentElement.lang = lang;
+      document.getElementById("navExplore").textContent = t.navExplore;
+      document.getElementById("navFleet").textContent = t.navFleet;
+      document.getElementById("navHow").textContent = t.navHow;
       document.getElementById("damageNav").textContent = t.damageNav;
+      document.getElementById("heroKicker").textContent = t.heroKicker;
+      document.getElementById("heroTitle").innerHTML = t.heroTitle;
+      document.getElementById("heroSubtitle").textContent = t.heroSubtitle;
+      document.getElementById("heroCtaText").textContent = t.heroCtaText;
+      document.getElementById("heroTag").textContent = t.heroTag;
+      document.getElementById("statCars").textContent = t.statCars;
+      document.getElementById("statRegions").textContent = t.statRegions;
+      document.getElementById("statFleet").textContent = t.statFleet;
+      document.getElementById("statLive").innerHTML = t.statLive;
+      document.getElementById("zonesTitle").textContent = t.zonesTitle;
+      document.getElementById("mapTitle").textContent = t.mapTitle;
+      document.getElementById("mapSub").textContent = t.mapSub;
+      document.getElementById("safetyTitle").textContent = t.safetyTitle;
+      document.getElementById("runSafetyBtn").textContent = t.runSafety;
+      document.getElementById("routeTitle").textContent = t.routeTitle;
+      document.getElementById("lblDist").textContent = t.lblDist;
+      document.getElementById("lblTime").textContent = t.lblTime;
+      document.getElementById("lblMin").textContent = t.lblMin;
+      document.getElementById("lblHour").textContent = t.lblHour;
+      document.getElementById("lblDay").textContent = t.lblDay;
+      document.getElementById("fleetTitle").textContent = t.fleetTitle;
+      document.getElementById("toggleAllCarsBtn").textContent = showAllCars ? t.showLess : t.showAll;
+      document.getElementById("modalBookTitle").textContent = t.modalBookTitle;
+      document.getElementById("lblDuration").textContent = t.lblDuration;
+      document.getElementById("lblHours").textContent = t.lblHours;
+      document.getElementById("lblDays").textContent = t.lblDays;
+      document.getElementById("driverName").placeholder = t.driverPh;
+      document.getElementById("cancelBookBtn2").textContent = t.cancel;
+      document.getElementById("confirmBookBtn").textContent = t.confirmBook;
+      document.getElementById("dmgTitle").textContent = t.dmgTitle;
+      document.getElementById("dmgTypeLbl").textContent = t.dmgTypeLbl;
+      document.getElementById("dmgPlanLbl").textContent = t.dmgPlanLbl;
+      document.getElementById("dmgNote").placeholder = t.dmgNotePh;
+      document.getElementById("resolveDamageBtn").textContent = t.resolveBtn;
+      document.getElementById("summaryLabel").textContent = t.summaryLabel;
+
       document.querySelectorAll(".lang-btn").forEach(btn => {
         const active = btn.dataset.lang === lang;
         btn.className = `lang-btn px-2.5 py-1 rounded-lg transition ${active ? "bg-emerald-400 text-slate-950" : "text-slate-300 hover:text-white"}`;
@@ -857,7 +1012,7 @@
       clearInterval(tripTimer);
       document.getElementById("tripBanner").classList.add("hidden");
       const km = Math.max(1.2, gpsLog.length * 0.85).toFixed(1);
-      document.getElementById("summaryStats").textContent = `~${km} km • ~${(km * 0.12).toFixed(1)} kg CO₂ qənaət • ${gpsLog.length} GPS nöqtəsi`;
+      document.getElementById("summaryStats").textContent = `~${km} km • ~${(km * 0.12).toFixed(1)} kg CO₂ • ${gpsLog.length} GPS`;
       document.getElementById("summaryBanner").classList.remove("hidden");
     };
 
@@ -870,7 +1025,7 @@
     document.getElementById("resolveDamageBtn").onclick = () => {
       const type = document.getElementById("dmgType").value, plan = document.getElementById("dmgPlan").value;
       const res = document.getElementById("dmgResult");
-      res.innerHTML = `<div class="font-bold text-emerald-300">✓ Ticket #DA-${Math.floor(1000 + Math.random() * 9000)}</div><div><b>Qoruma:</b> ${plan === "shield" ? "0 ₼ (Zero-Stress Shield)" : "45 ₼"}</div><div>${type === "tire" ? "Mobil təkər servisi göndərildi." : type === "tech" ? "Uzaqdan diaqnostika OK." : "GPS foto-qeydiyyatı bağlandı."}</div>`;
+      res.innerHTML = `<div class="font-bold text-emerald-300">✓ Ticket #DA-${Math.floor(1000 + Math.random() * 9000)}</div><div><b>Shield:</b> ${plan === "shield" ? "0 ₼" : "45 ₼"}</div><div>${type === "tire" ? "Mobile tire service." : type === "tech" ? "Remote diagnostics OK." : "GPS photo log closed."}</div>`;
       res.classList.remove("hidden");
     };
 
