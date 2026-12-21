@@ -205,7 +205,7 @@
                 <span id="heroCtaText">Maşını seç</span>
                 <span>↗</span>
               </a>
-              <span id="heroTag" class="text-xs text-slate-400">Daha ağıllı hərəkət</span>
+              <span id="heroTag" class="text-xs text-slate-400">0.09 ₼/dəq-dən başlayan tariflər</span>
             </div>
           </div>
 
@@ -215,7 +215,6 @@
                 <span>BYD SEAL EV • AWD</span>
                 <span class="text-slate-400">40.4093° N • 49.8671° E</span>
               </div>
-              <!-- Detailed BYD Seal / Han EV vector showcase -->
               <svg viewBox="0 0 680 265" class="w-full h-52 sm:h-64 drop-shadow-[0_26px_34px_rgba(16,185,129,0.24)]">
                 <defs>
                   <linearGradient id="bydPaint" x1="0%" y1="15%" x2="100%" y2="85%">
@@ -236,59 +235,24 @@
                     <stop offset="100%" stop-color="transparent"/>
                   </linearGradient>
                 </defs>
-
-                <!-- Ground reflection -->
                 <ellipse cx="345" cy="236" rx="285" ry="17" fill="url(#floorGlow)"/>
                 <line x1="65" y1="236" x2="625" y2="236" stroke="rgba(148,163,184,0.22)" stroke-width="1.5"/>
-
-                <!-- Lower side skirt & aero diffuser -->
                 <path d="M82 204 L608 204 L622 192 L58 190 Z" fill="#090d16"/>
-
-                <!-- Fastback BYD body -->
-                <path d="M52 184
-                         C62 156, 98 134, 152 122
-                         C212 88, 286 67, 376 68
-                         C448 69, 496 96, 542 124
-                         L628 148
-                         C636 154, 638 172, 628 194
-                         L566 196
-                         C558 145, 456 144, 444 198
-                         L246 198
-                         C234 144, 132 145, 124 198
-                         L58 196 Z"
-                      fill="url(#bydPaint)" stroke="#f8fafc" stroke-width="1.4"/>
-
-                <!-- Sculpted shoulder crease -->
+                <path d="M52 184 C62 156, 98 134, 152 122 C212 88, 286 67, 376 68 C448 69, 496 96, 542 124 L628 148 C636 154, 638 172, 628 194 L566 196 C558 145, 456 144, 444 198 L246 198 C234 144, 132 145, 124 198 L58 196 Z" fill="url(#bydPaint)" stroke="#f8fafc" stroke-width="1.4"/>
                 <path d="M74 166 Q245 144 435 144 Q555 144 624 156" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="2.2"/>
                 <path d="M188 124 L518 125" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
-
-                <!-- Cabin glasshouse -->
-                <path d="M174 121
-                         C232 90, 294 74, 374 75
-                         C432 76, 476 98, 514 123
-                         L368 123 L364 84 L356 123 L184 123 Z"
-                      fill="url(#bydGlass)" stroke="#94a3b8" stroke-width="1.2"/>
-
-                <!-- Flush door handles -->
+                <path d="M174 121 C232 90, 294 74, 374 75 C432 76, 476 98, 514 123 L368 123 L364 84 L356 123 L184 123 Z" fill="url(#bydGlass)" stroke="#94a3b8" stroke-width="1.2"/>
                 <rect x="292" y="148" width="24" height="4" rx="2" fill="#0f172a"/>
                 <rect x="394" y="148" width="24" height="4" rx="2" fill="#0f172a"/>
-
-                <!-- Ocean-wave LED headlight -->
                 <path d="M558 134 L628 149 L602 162 L548 146 Z" fill="#ecfdf5"/>
                 <path d="M562 138 L624 150" stroke="#34d399" stroke-width="3.2" stroke-linecap="round"/>
-
-                <!-- Rear LED light bar accent -->
                 <path d="M57 156 L104 152" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
-
-                <!-- Front wheel (BYD turbine alloy) -->
                 <g transform="translate(505, 194)">
                   <circle r="44" fill="#05070c" stroke="#cbd5e1" stroke-width="3.5"/>
                   <circle r="34" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
                   <circle r="13" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
                   <path d="M0-32 L11-11 M28-15 L12-4 M30 13 L10 7 M11 30 L3 12 M-18 26 L-8 10 M-31-4 L-12-2" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/>
                 </g>
-
-                <!-- Rear wheel -->
                 <g transform="translate(185, 194)">
                   <circle r="44" fill="#05070c" stroke="#cbd5e1" stroke-width="3.5"/>
                   <circle r="34" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
@@ -298,7 +262,6 @@
               </svg>
             </div>
 
-            <!-- City mini-frames inside hero -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3">
               <button onclick="focusZone('Bakı', [40.3661, 49.8372], 15)" class="hero-city-strip rounded-xl h-14 px-3 flex items-end border border-slate-700/80 hover:border-emerald-400 text-left" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Maiden_Tower_Baku_2018.jpg/640px-Maiden_Tower_Baku_2018.jpg')">
                 <div><div class="text-xs font-bold">İçərişəhər</div><div class="text-[9px] font-mono text-emerald-300">OLD CITY</div></div>
@@ -511,7 +474,7 @@
           <label id="dmgPlanLbl" class="text-slate-400 block mb-1">Qoruma paketi</label>
           <select id="dmgPlan" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2">
             <option value="shield">Zero-Stress Shield (0 ₼)</option>
-            <option value="basic">Standart (limitli)</option>
+            <option value="basic">Standart (15 ₼ limitli)</option>
           </select>
         </div>
       </div>
@@ -556,26 +519,26 @@
 
     const bakuSpots = ["28 May", "İçərişəhər", "Ağ Şəhər", "Gənclik", "Elmlər", "Port Baku", "Nərimanov", "Xətai", "Bulvar", "Nizami küç."];
     const catalog = [
-      { brand: "BYD", model: "Seal U EV", tier: "standard", type: "EV", rate: 0.34, stroke: "#34d399" },
-      { brand: "BYD", model: "Seagull", tier: "standard", type: "EV", rate: 0.24, stroke: "#2dd4bf" },
-      { brand: "Toyota", model: "Camry Hybrid", tier: "standard", type: "Hybrid", rate: 0.38, stroke: "#94a3b8" },
-      { brand: "Hyundai", model: "Tucson", tier: "standard", type: "Petrol", rate: 0.35, stroke: "#cbd5e1" },
-      { brand: "Changan", model: "UNI-V", tier: "standard", type: "Petrol", rate: 0.36, stroke: "#38bdf8" },
-      { brand: "Changan", model: "Qiyuan Q05", tier: "standard", type: "EV", rate: 0.32, stroke: "#4ade80" },
-      { brand: "Range Rover", model: "Autobiography", tier: "luxury", type: "Hybrid", rate: 1.48, stroke: "#a7f3d0" },
-      { brand: "Range Rover", model: "Sport SVR", tier: "luxury", type: "Petrol", rate: 1.38, stroke: "#6ee7b7" },
-      { brand: "Lamborghini", model: "Revuelto", tier: "luxury", type: "Hybrid", rate: 1.85, stroke: "#facc15" },
-      { brand: "Lamborghini", model: "Huracán STO", tier: "luxury", type: "Petrol", rate: 1.95, stroke: "#fde047" },
-      { brand: "Lamborghini", model: "Urus Performante", tier: "luxury", type: "Petrol", rate: 1.55, stroke: "#fbbf24" },
-      { brand: "Porsche", model: "911 GT3 RS", tier: "luxury", type: "Petrol", rate: 1.65, stroke: "#38bdf8" },
-      { brand: "Porsche", model: "Taycan Turbo GT", tier: "luxury", type: "EV", rate: 1.30, stroke: "#22d3ee" },
-      { brand: "Mercedes", model: "AMG GT 63 S", tier: "luxury", type: "Petrol", rate: 1.35, stroke: "#e2e8f0" },
-      { brand: "Mercedes", model: "Maybach S680", tier: "luxury", type: "Petrol", rate: 1.75, stroke: "#f8fafc" },
-      { brand: "BMW", model: "M8 Competition", tier: "luxury", type: "Petrol", rate: 1.22, stroke: "#60a5fa" },
-      { brand: "Ferrari", model: "296 GTB", tier: "luxury", type: "Hybrid", rate: 2.10, stroke: "#f87171" },
-      { brand: "Aston Martin", model: "DB12", tier: "luxury", type: "Petrol", rate: 1.70, stroke: "#34d399" },
-      { brand: "Bentley", model: "Continental GT Speed", tier: "luxury", type: "Hybrid", rate: 1.80, stroke: "#a7f3d0" },
-      { brand: "Rolls-Royce", model: "Spectre", tier: "luxury", type: "EV", rate: 2.25, stroke: "#e0e7ff" }
+      { brand: "BYD", model: "Seal U EV", tier: "standard", type: "EV", rate: 0.11, stroke: "#34d399" },
+      { brand: "BYD", model: "Seagull", tier: "standard", type: "EV", rate: 0.09, stroke: "#2dd4bf" },
+      { brand: "Toyota", model: "Camry Hybrid", tier: "standard", type: "Hybrid", rate: 0.13, stroke: "#94a3b8" },
+      { brand: "Hyundai", model: "Tucson", tier: "standard", type: "Petrol", rate: 0.12, stroke: "#cbd5e1" },
+      { brand: "Changan", model: "UNI-V", tier: "standard", type: "Petrol", rate: 0.12, stroke: "#38bdf8" },
+      { brand: "Changan", model: "Qiyuan Q05", tier: "standard", type: "EV", rate: 0.10, stroke: "#4ade80" },
+      { brand: "Range Rover", model: "Autobiography", tier: "luxury", type: "Hybrid", rate: 0.48, stroke: "#a7f3d0" },
+      { brand: "Range Rover", model: "Sport SVR", tier: "luxury", type: "Petrol", rate: 0.45, stroke: "#6ee7b7" },
+      { brand: "Lamborghini", model: "Revuelto", tier: "luxury", type: "Hybrid", rate: 0.65, stroke: "#facc15" },
+      { brand: "Lamborghini", model: "Huracán STO", tier: "luxury", type: "Petrol", rate: 0.68, stroke: "#fde047" },
+      { brand: "Lamborghini", model: "Urus Performante", tier: "luxury", type: "Petrol", rate: 0.52, stroke: "#fbbf24" },
+      { brand: "Porsche", model: "911 GT3 RS", tier: "luxury", type: "Petrol", rate: 0.56, stroke: "#38bdf8" },
+      { brand: "Porsche", model: "Taycan Turbo GT", tier: "luxury", type: "EV", rate: 0.44, stroke: "#22d3ee" },
+      { brand: "Mercedes", model: "AMG GT 63 S", tier: "luxury", type: "Petrol", rate: 0.46, stroke: "#e2e8f0" },
+      { brand: "Mercedes", model: "Maybach S680", tier: "luxury", type: "Petrol", rate: 0.58, stroke: "#f8fafc" },
+      { brand: "BMW", model: "M8 Competition", tier: "luxury", type: "Petrol", rate: 0.42, stroke: "#60a5fa" },
+      { brand: "Ferrari", model: "296 GTB", tier: "luxury", type: "Hybrid", rate: 0.72, stroke: "#f87171" },
+      { brand: "Aston Martin", model: "DB12", tier: "luxury", type: "Petrol", rate: 0.55, stroke: "#34d399" },
+      { brand: "Bentley", model: "Continental GT Speed", tier: "luxury", type: "Hybrid", rate: 0.60, stroke: "#a7f3d0" },
+      { brand: "Rolls-Royce", model: "Spectre", tier: "luxury", type: "EV", rate: 0.75, stroke: "#e0e7ff" }
     ];
 
     const cars = Array.from({ length: 140 }, (_, i) => {
@@ -629,7 +592,7 @@
         heroKicker: "Azərbaycan • Mobillik Şəbəkəsi",
         heroTitle: 'Şəhərin.<br><span class="text-emerald-400">Növbəti gedişin.</span>',
         heroSubtitle: "Bakının küçələrindən bölgələrə qədər. Maşını tap, müddəti özün seç və fərqli sür.",
-        heroCtaText: "Maşını seç", heroTag: "Daha ağıllı hərəkət",
+        heroCtaText: "Maşını seç", heroTag: "0.09 ₼/dəq-dən başlayan tariflər",
         statCars: "maşın onlayn", statRegions: "bölgə bağlıdır", statFleet: "elektrik və lüks donanma",
         statLive: "● ŞƏBƏKƏ AKTİV &nbsp;/&nbsp; AZ-001",
         zonesTitle: "Bakı Zonaları (Şəkilli Düymələr)",
@@ -651,7 +614,7 @@
         heroKicker: "Azerbaijan • Mobility Network",
         heroTitle: 'Your city.<br><span class="text-emerald-400">Your next move.</span>',
         heroSubtitle: "From the streets of Baku to the roads beyond. Find your car, set your duration, and drive.",
-        heroCtaText: "Find your drive", heroTag: "A smarter way to move",
+        heroCtaText: "Find your drive", heroTag: "Rates starting from 0.09 ₼/min",
         statCars: "cars online", statRegions: "regions connected", statFleet: "electric & luxury fleet",
         statLive: "● NETWORK LIVE &nbsp;/&nbsp; AZ-001",
         zonesTitle: "Baku Zones (Photo Buttons)",
@@ -673,7 +636,7 @@
         heroKicker: "Азербайджан • Мобильная сеть",
         heroTitle: 'Твой город.<br><span class="text-emerald-400">Твой следующий ход.</span>',
         heroSubtitle: "От улиц Баку до регионов. Выберите авто, задайте срок аренды и отправляйтесь.",
-        heroCtaText: "Найти авто", heroTag: "Умный способ передвижения",
+        heroCtaText: "Найти авто", heroTag: "Тарифы от 0.09 ₼/мин",
         statCars: "авто онлайн", statRegions: "регионов в сети", statFleet: "электро и люкс парк",
         statLive: "● СЕТЬ АКТИВНА &nbsp;/&nbsp; AZ-001",
         zonesTitle: "Зоны Баку (Кнопки с фото)",
@@ -736,9 +699,9 @@
       const mins = Math.round((km / 68) * 60);
       document.getElementById("estDist").textContent = `${km} km`;
       document.getElementById("estTime").textContent = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
-      document.getElementById("fareMin").textContent = `${(mins * 0.25).toFixed(0)} ₼`;
-      document.getElementById("fareHour").textContent = `${Math.max(12, Math.round((mins / 60) * 11))} ₼`;
-      document.getElementById("fareDay").textContent = `${Math.max(45, Math.round(km * 0.35))} ₼`;
+      document.getElementById("fareMin").textContent = `${(mins * 0.08).toFixed(0)} ₼`;
+      document.getElementById("fareHour").textContent = `${Math.max(4, Math.round((mins / 60) * 4.5))} ₼`;
+      document.getElementById("fareDay").textContent = `${Math.max(18, Math.round(km * 0.14))} ₼`;
     }
     fromSel.onchange = updateEstimate;
     toSel.onchange = updateEstimate;
@@ -748,8 +711,8 @@
       if (!selectedCar) return;
       const h = Math.max(0, Number(document.getElementById("customHours").value) || 0);
       const d = Math.max(0, Number(document.getElementById("customDays").value) || 0);
-      const hourlyRate = Math.max(10, selectedCar.rate * 34);
-      const dailyRate = Math.max(45, hourlyRate * 6.2);
+      const hourlyRate = Math.max(3.5, selectedCar.rate * 32);
+      const dailyRate = Math.max(18, hourlyRate * 4.5);
       const total = Math.round(d * dailyRate + h * hourlyRate);
       document.getElementById("calculatedPrice").textContent = `${total} ₼`;
     }
@@ -1025,7 +988,7 @@
     document.getElementById("resolveDamageBtn").onclick = () => {
       const type = document.getElementById("dmgType").value, plan = document.getElementById("dmgPlan").value;
       const res = document.getElementById("dmgResult");
-      res.innerHTML = `<div class="font-bold text-emerald-300">✓ Ticket #DA-${Math.floor(1000 + Math.random() * 9000)}</div><div><b>Shield:</b> ${plan === "shield" ? "0 ₼" : "45 ₼"}</div><div>${type === "tire" ? "Mobile tire service." : type === "tech" ? "Remote diagnostics OK." : "GPS photo log closed."}</div>`;
+      res.innerHTML = `<div class="font-bold text-emerald-300">✓ Ticket #DA-${Math.floor(1000 + Math.random() * 9000)}</div><div><b>Shield:</b> ${plan === "shield" ? "0 ₼" : "15 ₼"}</div><div>${type === "tire" ? "Mobile tire service." : type === "tech" ? "Remote diagnostics OK." : "GPS photo log closed."}</div>`;
       res.classList.remove("hidden");
     };
 
