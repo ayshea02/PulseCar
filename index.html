@@ -3,274 +3,512 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DriveAZ — Bakıda Ağıllı Carsharing</title>
+  <title>DriveAZ 3D — Carsharing, GPS & Shield</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Leaflet Xəritə CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    .glass { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
-    .glow { background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 60%); }
-    .leaflet-popup-content-wrapper { background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; }
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(34, 211, 238, 0.16), transparent 45%),
+        #050814;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .map-stage { perspective: 1150px; }
+    .map-3d {
+      transform: rotateX(22deg) scale(1.02);
+      transform-origin: center bottom;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(52, 211, 153, 0.22);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .map-flat {
+      transform: rotateX(0deg) scale(1);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dark-map .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(185deg) brightness(92%) contrast(98%) saturate(1.15);
+    }
+    .leaflet-popup-content-wrapper {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 12px;
+    }
     .leaflet-popup-tip { background: #0f172a; }
-    /* Xəritəni dark mode etmək üçün */
-    .dark-map .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans glow">
+<body class="text-slate-100 min-h-screen font-sans">
 
-  <!-- Navbar -->
-  <header class="glass sticky top-0 z-30 border-x-0 border-t-0">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+  <!-- Header -->
+  <header class="glass sticky top-0 z-40 border-x-0 border-t-0">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950 font-black flex items-center justify-center shadow-lg shadow-emerald-500/20">D</span>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-300 to-cyan-400 text-slate-950 font-black flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          D3
+        </div>
         <div>
-          <span class="font-bold text-lg tracking-tight">Drive<span class="text-emerald-400">AZ</span></span>
-          <span class="hidden sm:inline-block ml-2 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">Live Demo</span>
+          <span class="font-extrabold text-lg tracking-tight">Drive<span class="text-emerald-400">AZ</span></span>
+          <span id="badgeText" class="hidden sm:inline-block ml-2 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+            GPS + Qalxan
+          </span>
         </div>
       </div>
-      <div class="flex items-center gap-3">
-        <a href="#map-section" class="text-xs sm:text-sm text-slate-300 hover:text-white transition">Xəritə</a>
-        <a href="#cars" class="text-xs sm:text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-xl transition shadow-lg shadow-emerald-500/20">
-          Maşın Tap
-        </a>
+
+      <div class="flex items-center gap-2">
+        <div class="flex rounded-xl bg-slate-900/90 border border-slate-700 p-0.5 text-xs font-semibold">
+          <button data-lang="az" class="lang-btn px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950">AZ</button>
+          <button data-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white">EN</button>
+          <button data-lang="ru" class="lang-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white">RU</button>
+        </div>
+        <button id="openDamageBtn" class="text-xs sm:text-sm px-3 py-2 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/35 hover:bg-amber-500/25 transition font-semibold">
+          🛡️ <span id="damageNavLabel">Zədə / Həll</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Aktiv Bron Taymeri (gizli, bron ediləndə çıxır) -->
-  <div id="activeBanner" class="hidden max-w-6xl mx-auto px-4 pt-4">
-    <div class="rounded-2xl bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border border-emerald-400/40 p-4 flex flex-wrap items-center justify-between gap-3">
+  <!-- Active GPS Trip Banner -->
+  <div id="tripBanner" class="hidden max-w-6xl mx-auto px-4 pt-4">
+    <div class="rounded-2xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/15 to-indigo-500/20 border border-emerald-400/40 p-4 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <p class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">Aktiv Rezervasiya</p>
-        <p id="activeCarText" class="font-bold text-base"></p>
+        <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold" id="gpsLiveLabel">Canlı GPS Trayektoriya</div>
+        <div id="tripSummary" class="font-bold text-sm sm:text-base mt-0.5"></div>
+        <div id="gpsCoords" class="text-xs font-mono text-cyan-300 mt-1"></div>
+        <div id="qrPassText" class="text-[11px] font-mono text-amber-300 mt-1"></div>
       </div>
-      <div class="flex items-center gap-4">
-        <div class="text-right">
-          <span class="text-[11px] text-slate-300 block">Qalan vaxt</span>
-          <span id="countdown" class="font-mono text-2xl font-black text-emerald-300">15:00</span>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="text-right mr-1">
+          <span class="text-[11px] text-slate-300 block" id="progressLabel">Marşrut</span>
+          <span id="tripProgress" class="font-mono text-xl font-black text-emerald-300">0%</span>
         </div>
-        <button onclick="cancelBooking()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 hover:bg-red-500/20 hover:border-red-400/50 transition">Ləğv et</button>
+        <button id="exportJsonBtn" class="text-xs px-3 py-2 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/25 transition font-semibold">
+          JSON Log
+        </button>
+        <button id="stopTripBtn" class="text-xs px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-red-400/60 transition">
+          Bitir
+        </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Trip Summary Card (after finish) -->
+  <div id="summaryBanner" class="hidden max-w-6xl mx-auto px-4 pt-4">
+    <div class="glass rounded-2xl p-4 border-emerald-400/35 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
+      <div>
+        <span class="font-bold text-emerald-300" id="summaryTitle">Səfər Yekunu</span>
+        <span id="summaryStats" class="text-slate-300 ml-2"></span>
+      </div>
+      <button onclick="document.getElementById('summaryBanner').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white">✕</button>
     </div>
   </div>
 
   <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-4 py-12 text-center">
-    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight">
-      Skuter kimi <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">asandır.</span><br />
-      Maşın kimi komfortludur.
+  <section class="max-w-6xl mx-auto px-4 pt-9 pb-5 text-center">
+    <h1 id="heroTitle" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+      Skuter kimi çevik, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">3D GPS & Qalxanlı</span> carsharing
     </h1>
-    <p class="text-slate-400 max-w-2xl mx-auto mt-4 text-sm sm:text-base">
-      Bakının istənilən nöqtəsində yaxın maşını xəritədən tap, 1 kliklə bron et və yalnız sürdüyün dəqiqə qədər ödə.
+    <p id="heroSub" class="text-slate-400 max-w-2xl mx-auto mt-3 text-sm sm:text-base">
+      Bron etməzdən əvvəl təhlükəsizlik yoxlaması, Bakı üzərində canlı trayektoriya qeydi, 3D-ə bənzər maşın baxışı və zədə halında avtomatik həll.
     </p>
-
-    <!-- Statistika -->
-    <div class="grid grid-cols-3 max-w-xl mx-auto gap-3 mt-8">
-      <div class="glass rounded-2xl p-3">
-        <div class="text-xl sm:text-2xl font-black text-emerald-400">0.22₼</div>
-        <div class="text-[11px] text-slate-400">dəqiqəsi başlayan</div>
-      </div>
-      <div class="glass rounded-2xl p-3">
-        <div class="text-xl sm:text-2xl font-black text-cyan-400">15 dəq</div>
-        <div class="text-[11px] text-slate-400">pulsuz gözləmə</div>
-      </div>
-      <div class="glass rounded-2xl p-3">
-        <div class="text-xl sm:text-2xl font-black text-white">24/7</div>
-        <div class="text-[11px] text-slate-400">açıq ərazilər</div>
-      </div>
-    </div>
   </section>
 
-  <!-- İnteraktiv Bakı Xəritəsi -->
-  <section id="map-section" class="max-w-6xl mx-auto px-4 py-4">
-    <div class="glass rounded-3xl p-4 sm:p-5">
+  <!-- 3D Map + Safety Telemetry -->
+  <section class="max-w-6xl mx-auto px-4 py-3 grid lg:grid-cols-3 gap-5">
+    <div class="lg:col-span-2 glass rounded-3xl p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="font-bold text-lg">Canlı Bakı Xəritəsi</h2>
-          <p class="text-xs text-slate-400">Markerin üstünə klikləyib maşını birbaşa xəritədən bron edə bilərsən.</p>
+          <h2 id="mapTitle" class="font-bold text-lg">Bakı 3D GPS Trayektoriya Xəritəsi</h2>
+          <p id="mapSub" class="text-xs text-slate-400">Hədəf nöqtəni seç, maşını bron et və marşrutun qeydini izlə.</p>
         </div>
-        <span class="flex items-center gap-1.5 text-xs text-emerald-400">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 6 maşın aktivdir
-        </span>
+        <div class="flex items-center gap-2">
+          <select id="destSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
+            <option value="40.3661,49.8372">İçərişəhər</option>
+            <option value="40.3792,49.8489">28 May</option>
+            <option value="40.4001,49.8527">Gənclik Mall</option>
+            <option value="40.3756,49.8147">Elmlər</option>
+            <option value="40.3547,49.8315">Bulvar / Dənizkənarı</option>
+          </select>
+          <button id="toggle3dBtn" class="px-3 py-1.5 rounded-xl bg-emerald-400/15 text-emerald-300 border border-emerald-400/35 text-xs font-semibold hover:bg-emerald-400/25 transition">
+            3D Tilt: ON
+          </button>
+        </div>
       </div>
-      <div id="map" class="dark-map w-full h-[360px] rounded-2xl z-10 border border-slate-800"></div>
-    </div>
-  </section>
 
-  <!-- Maşın Kartları -->
-  <section id="cars" class="max-w-6xl mx-auto px-4 py-8">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-      <h2 class="text-xl font-bold">Mövcud Maşınlar</h2>
-      <div id="locationFilters" class="flex flex-wrap gap-2"></div>
+      <div class="map-stage rounded-2xl overflow-hidden">
+        <div id="mapWrap" class="map-3d rounded-2xl overflow-hidden border border-slate-800">
+          <div id="map" class="dark-map w-full h-[350px] z-10"></div>
+        </div>
+      </div>
     </div>
-    <div id="carsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-  </section>
 
-  <!-- Kalkulyator -->
-  <section class="max-w-6xl mx-auto px-4 py-4">
-    <div class="glass rounded-3xl p-6">
-      <h2 class="text-lg font-bold mb-1">Gediş Kalkulyatoru</h2>
-      <p class="text-xs text-slate-400 mb-5">Təxmini vaxtı seç, qiyməti dərhal hesabla (yanacaq və parkinq daxildir).</p>
-      <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-        <div class="flex-1">
-          <input id="minutesRange" type="range" min="10" max="180" step="5" value="30" class="w-full accent-emerald-400">
-          <div class="flex justify-between text-xs text-slate-400 mt-1.5">
-            <span>10 dəq</span>
-            <span id="minutesLabel" class="text-emerald-400 font-bold text-sm">30 dəqiqə</span>
-            <span>3 saat</span>
+    <div class="glass rounded-3xl p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between">
+          <h2 id="safetyTitle" class="font-bold text-lg">Təhlükəsizlik Yoxlaması</h2>
+          <span id="safetyBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">PENDING</span>
+        </div>
+        <p id="safetySub" class="text-xs text-slate-400 mt-1">Bron etməzdən əvvəl GPS, əyləc, sığorta və sürücü statusunu yoxla.</p>
+
+        <div class="space-y-2.5 mt-4 text-xs">
+          <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5">
+            <span>GPS Beacon & Geofence</span>
+            <span id="stGps" class="text-slate-400 font-mono">•••</span>
+          </div>
+          <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5">
+            <span>Brake & Tire Telemetry</span>
+            <span id="stBrake" class="text-slate-400 font-mono">•••</span>
+          </div>
+          <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5">
+            <span>CASCO & Damage Shield</span>
+            <span id="stIns" class="text-slate-400 font-mono">•••</span>
+          </div>
+          <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5">
+            <span>Driver ID & Age Check</span>
+            <span id="stId" class="text-slate-400 font-mono">•••</span>
           </div>
         </div>
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl px-6 py-3 text-center min-w-[170px]">
-          <span class="text-xs text-slate-400 block">Təxmini Məbləğ</span>
-          <span id="priceLabel" class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">7.50 ₼</span>
-        </div>
       </div>
+
+      <button id="runSafetyBtn" class="mt-5 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold text-sm hover:opacity-95 transition">
+        Yoxlamanı Başlat
+      </button>
     </div>
   </section>
 
-  <!-- Bron Modalı -->
-  <div id="modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="glass rounded-3xl max-w-md w-full p-6 border-slate-700">
-      <h3 id="modalTitle" class="text-xl font-bold">Maşını Bron Et</h3>
-      <p id="modalSub" class="text-xs text-emerald-400 mt-1 mb-4"></p>
-      <form id="bookingForm" class="space-y-3">
-        <input id="userName" required type="text" placeholder="Ad və Soyad" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
-        <input required type="tel" placeholder="Telefon (+994...)" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
-        <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-sm hover:bg-slate-800 transition">Ləğv et</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold text-sm hover:opacity-90 transition">Təsdiqlə</button>
+  <!-- Cars Grid -->
+  <section class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <h2 id="carsTitle" class="text-xl font-bold">GPS-li Avtomobillər</h2>
+      <div id="areaFilters" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div id="carsGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  </section>
+
+  <!-- Booking Modal with 3D-like Interactive Car Preview -->
+  <div id="bookModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-lg w-full p-6 border-slate-700 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="bookTitle" class="text-xl font-bold">Bron və 3D Baxış</h3>
+          <p id="bookCarInfo" class="text-xs text-emerald-300"></p>
         </div>
-      </form>
+        <button id="cancelBookBtn" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <!-- 3D-like Interactive Car Stage -->
+      <div id="car3dStage" class="relative rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/40 p-4 overflow-hidden select-none" style="perspective: 900px;">
+        <div id="car3dCard" class="relative transition-transform duration-150 ease-out" style="transform-style: preserve-3d;">
+          <div id="carLights" class="pointer-events-none absolute -inset-2 rounded-2xl opacity-0 transition-opacity duration-300 bg-emerald-400/20 blur-xl"></div>
+          <svg viewBox="0 0 420 150" class="w-full h-24 drop-shadow-[0_18px_20px_rgba(0,0,0,0.65)]">
+            <ellipse cx="210" cy="132" rx="155" ry="12" fill="rgba(0,0,0,0.55)" />
+            <path d="M55 96 L88 62 Q115 44 165 42 L265 42 Q312 44 342 68 L374 88 Q386 96 384 112 L348 116 L52 116 Q38 112 55 96 Z"
+                  fill="#0f172a" stroke="#34d399" stroke-width="2.5" />
+            <path d="M112 64 L166 50 L256 50 L306 68 Z" fill="rgba(56,189,248,0.22)" stroke="#7dd3fc" stroke-width="1.5" />
+            <circle cx="115" cy="116" r="22" fill="#020617" stroke="#94a3b8" stroke-width="4" />
+            <circle cx="315" cy="116" r="22" fill="#020617" stroke="#94a3b8" stroke-width="4" />
+            <path id="headlightBeam" d="M376 94 L418 82 L418 112 Z" fill="rgba(250,204,21,0.0)" />
+          </svg>
+          <button type="button" onclick="showSpot('GPS: 99.4% lock • Geofence OK')" class="absolute left-[26%] top-[34%] w-4 h-4 rounded-full bg-cyan-400 ring-4 ring-cyan-400/25"></button>
+          <button type="button" onclick="showSpot('Pre-check: No new scratches')" class="absolute left-[78%] top-[60%] w-4 h-4 rounded-full bg-emerald-400 ring-4 ring-emerald-400/25"></button>
+        </div>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span id="spotInfo" class="text-slate-300 truncate">Move cursor • Tap dots</span>
+          <div class="flex gap-1.5">
+            <button type="button" id="toggleLightsBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300">Lights</button>
+            <button type="button" id="toggleLockBtn" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300">Unlock</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="bookWarning" class="text-xs text-amber-300"></p>
+      <input id="driverName" type="text" placeholder="Ad Soyad" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm">
+
+      <div class="flex gap-2 pt-1">
+        <button id="cancelBookBtn2" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-sm">Ləğv et</button>
+        <button id="confirmBookBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm">QR Aç & Trayektoriyanı Başlat</button>
+      </div>
     </div>
   </div>
 
-  <footer class="text-center text-xs text-slate-500 py-8 border-t border-slate-900 mt-8">
-    DriveAZ — Komanda Layihəsi • Bakı Carsharing Prototipi (2026)
-  </footer>
+  <!-- Damage Resolution Modal -->
+  <div id="damageModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-lg w-full p-6 border-slate-700 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="dmgTitle" class="text-xl font-bold text-amber-300">Zədə və Problem Həlli</h3>
+        <button id="closeDamageBtn" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Problem növü</label>
+          <select id="dmgType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
+            <option value="scratch">Cızıq / Yüngül zədə</option>
+            <option value="tire">Təkər / Şüşə problemi</option>
+            <option value="tech">Texniki xəbərdarlıq</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Qoruma paketi</label>
+          <select id="dmgPlan" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
+            <option value="shield">Zero-Stress Shield (0 ₼)</option>
+            <option value="basic">Standart (limitli)</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="dmgNote" rows="2" placeholder="Qısa qeyd..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs"></textarea>
+      <button id="resolveDamageBtn" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm hover:bg-amber-300 transition">
+        Avtomatik Həll Yarat
+      </button>
+      <div id="dmgResult" class="hidden rounded-2xl bg-slate-900/90 border border-emerald-400/35 p-4 text-xs space-y-1.5"></div>
+    </div>
+  </div>
 
   <script>
+    const i18n = {
+      az: {
+        badge: "GPS + Qalxan", damageNav: "Zədə / Həll",
+        heroTitle: 'Skuter kimi çevik, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">3D GPS & Qalxanlı</span> carsharing',
+        heroSub: "Bron etməzdən əvvəl təhlükəsizlik yoxlaması, Bakı üzərində canlı trayektoriya qeydi, 3D-ə bənzər maşın baxışı və zədə halında avtomatik həll.",
+        mapTitle: "Bakı 3D GPS Trayektoriya Xəritəsi", mapSub: "Hədəf nöqtəni seç, maşını bron et və marşrutun qeydini izlə.",
+        safetyTitle: "Təhlükəsizlik Yoxlaması", safetySub: "Bron etməzdən əvvəl GPS, əyləc, sığorta və sürücü statusunu yoxla.",
+        runSafety: "Yoxlamanı Başlat", carsTitle: "GPS-li Avtomobillər", bookBtn: "Bron et & 3D baxış",
+        gpsLive: "Canlı GPS Trayektoriya", progress: "Marşrut",
+        needCheck: "Tövsiyə: əvvəl təhlükəsizlik yoxlamasını tamamla.",
+        checkedOk: "Təhlükəsizlik yoxlaması keçildi — GPS aktivdir.",
+        dmgTitle: "Zədə və Problem Həlli", dmgResolve: "Avtomatik Həll Yarat",
+        all: "Hamısı", fuel: "Enerji", rate: "₼/dəq", confirmBook: "QR Aç & Trayektoriyanı Başlat"
+      },
+      en: {
+        badge: "GPS + Shield", damageNav: "Damage / Fix",
+        heroTitle: 'Scooter-fast, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">3D GPS & Shielded</span> carsharing',
+        heroSub: "Pre-ride safety check, live Baku trajectory logging, 3D-like car preview, and automated damage resolution.",
+        mapTitle: "Baku 3D GPS Trajectory Map", mapSub: "Pick a destination, book a car, and track the recorded route live.",
+        safetyTitle: "Safety Telemetry Check", safetySub: "Verify GPS beacon, brakes, insurance, and driver eligibility first.",
+        runSafety: "Run Safety Check", carsTitle: "GPS-Enabled Cars", bookBtn: "Book & 3D view",
+        gpsLive: "Live GPS Trajectory", progress: "Route",
+        needCheck: "Tip: run the safety check first for full protection.",
+        checkedOk: "Safety check passed — GPS telemetry locked.",
+        dmgTitle: "Damage & Resolution Hub", dmgResolve: "Generate Auto-Resolution",
+        all: "All", fuel: "Charge", rate: "AZN/min", confirmBook: "Unlock QR & Start Trajectory"
+      },
+      ru: {
+        badge: "GPS + Защита", damageNav: "Урон / Решение",
+        heroTitle: 'Быстрый как самокат, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">3D GPS и Защита</span> каршеринга',
+        heroSub: "Проверка безопасности, запись траектории по Баку, 3D-вид авто и авто-решение при повреждениях.",
+        mapTitle: "3D GPS Карта Траектории Баку", mapSub: "Выберите цель, забронируйте авто и следите за треком.",
+        safetyTitle: "Проверка Безопасности", safetySub: "Проверьте GPS, тормоза, страховку и права до поездки.",
+        runSafety: "Запустить проверку", carsTitle: "Авто с GPS", bookBtn: "Бронь и 3D-вид",
+        gpsLive: "Живая GPS-траектория", progress: "Маршрут",
+        needCheck: "Совет: сначала пройдите проверку безопасности.",
+        checkedOk: "Проверка пройдена — GPS активен.",
+        dmgTitle: "Центр Урона и Решений", dmgResolve: "Создать авто-решение",
+        all: "Все", fuel: "Заряд", rate: "₼/мин", confirmBook: "QR-доступ и Старт GPS"
+      }
+    };
+
+    let lang = "az", safetyPassed = false, activeArea = "Hamısı", selectedCar = null;
+    let tripTimer = null, routeLine = null, movingMarker = null, gpsLog = [];
+
     const cars = [
-      { id: 1, name: "Hyundai i20", area: "28 May", rate: 0.25, fuel: 82, type: "Benzin", coords: [40.3792, 49.8489] },
-      { id: 2, name: "Kia Rio", area: "Elmlər", rate: 0.25, fuel: 64, type: "Benzin", coords: [40.3756, 49.8147] },
-      { id: 3, name: "BYD Seagull", area: "Gənclik", rate: 0.22, fuel: 91, type: "Elektrik", coords: [40.4001, 49.8527] },
-      { id: 4, name: "Toyota Corolla", area: "28 May", rate: 0.30, fuel: 75, type: "Hibrid", coords: [40.3765, 49.8535] },
-      { id: 5, name: "BYD Dolphin", area: "İçərişəhər", rate: 0.28, fuel: 88, type: "Elektrik", coords: [40.3661, 49.8372] },
-      { id: 6, name: "Hyundai Accent", area: "Elmlər", rate: 0.24, fuel: 55, type: "Benzin", coords: [40.3728, 49.8190] }
+      { id: 1, name: "BYD Seagull", area: "28 May", rate: 0.24, fuel: 92, coords: [40.3792, 49.8489], gpsId: "GPS-AZ-104" },
+      { id: 2, name: "Hyundai i20", area: "Elmlər", rate: 0.26, fuel: 78, coords: [40.3756, 49.8147], gpsId: "GPS-AZ-219" },
+      { id: 3, name: "BYD Dolphin", area: "Gənclik", rate: 0.28, fuel: 88, coords: [40.4001, 49.8527], gpsId: "GPS-AZ-307" },
+      { id: 4, name: "Toyota Corolla", area: "İçərişəhər", rate: 0.31, fuel: 84, coords: [40.3661, 49.8372], gpsId: "GPS-AZ-412" }
     ];
 
-    // Xəritəni qur (Bakı mərkəzi)
-    const map = L.map("map").setView([40.380, 49.840], 13);
+    const map = L.map("map", { zoomControl: true }).setView([40.378, 49.839], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(map);
-
     cars.forEach(c => {
-      const marker = L.circleMarker(c.coords, {
-        radius: 9, fillColor: "#10b981", color: "#020617", weight: 2, fillOpacity: 0.95
-      }).addTo(map);
-      marker.bindPopup(`
-        <div class="text-xs space-y-1">
-          <div class="font-bold text-sm text-emerald-400">${c.name}</div>
-          <div>${c.area} • ${c.type} (${c.fuel}%)</div>
-          <div class="font-semibold">${c.rate.toFixed(2)} ₼ / dəq</div>
-          <button onclick="openModal('${c.name}', '${c.area}', ${c.rate})" class="mt-2 w-full bg-emerald-400 text-slate-950 font-bold py-1 px-2 rounded">Bron et</button>
-        </div>
-      `);
+      L.circleMarker(c.coords, { radius: 9, fillColor: "#34d399", color: "#020617", weight: 2, fillOpacity: 0.95 })
+        .addTo(map).bindPopup(`<b>${c.name}</b><br>${c.area} • ${c.gpsId}`);
     });
 
-    // Filtrlər və kartlar
-    const areas = ["Hamısı", ...new Set(cars.map(c => c.area))];
-    let activeArea = "Hamısı";
-    const filtersEl = document.getElementById("locationFilters");
-    const gridEl = document.getElementById("carsGrid");
+    function applyLang() {
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.getElementById("badgeText").textContent = t.badge;
+      document.getElementById("damageNavLabel").textContent = t.damageNav;
+      document.getElementById("heroTitle").innerHTML = t.heroTitle;
+      document.getElementById("heroSub").textContent = t.heroSub;
+      document.getElementById("mapTitle").textContent = t.mapTitle;
+      document.getElementById("mapSub").textContent = t.mapSub;
+      document.getElementById("safetyTitle").textContent = t.safetyTitle;
+      document.getElementById("safetySub").textContent = t.safetySub;
+      document.getElementById("runSafetyBtn").textContent = t.runSafety;
+      document.getElementById("carsTitle").textContent = t.carsTitle;
+      document.getElementById("gpsLiveLabel").textContent = t.gpsLive;
+      document.getElementById("progressLabel").textContent = t.progress;
+      document.getElementById("dmgTitle").textContent = t.dmgTitle;
+      document.getElementById("resolveDamageBtn").textContent = t.dmgResolve;
+      document.getElementById("confirmBookBtn").textContent = t.confirmBook;
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        const active = btn.dataset.lang === lang;
+        btn.className = `lang-btn px-2.5 py-1 rounded-lg transition ${active ? "bg-emerald-400 text-slate-950" : "text-slate-300 hover:text-white"}`;
+      });
+      renderFilters();
+      renderCars();
+    }
+    document.querySelectorAll(".lang-btn").forEach(btn => btn.onclick = () => { lang = btn.dataset.lang; applyLang(); });
+
+    let is3d = true;
+    document.getElementById("toggle3dBtn").onclick = (e) => {
+      is3d = !is3d;
+      document.getElementById("mapWrap").className = `${is3d ? "map-3d" : "map-flat"} rounded-2xl overflow-hidden border border-slate-800`;
+      e.target.textContent = `3D Tilt: ${is3d ? "ON" : "OFF"}`;
+      setTimeout(() => map.invalidateSize(), 350);
+    };
+
+    document.getElementById("runSafetyBtn").onclick = () => {
+      const ok = lang === "az" ? "OK" : lang === "ru" ? "ОК" : "PASS";
+      ["stGps", "stBrake", "stIns", "stId"].forEach((id, idx) => {
+        setTimeout(() => {
+          const el = document.getElementById(id);
+          el.textContent = `✓ ${ok}`;
+          el.className = "text-emerald-400 font-mono font-bold";
+        }, idx * 200);
+      });
+      setTimeout(() => {
+        safetyPassed = true;
+        const b = document.getElementById("safetyBadge");
+        b.textContent = "VERIFIED";
+        b.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+      }, 850);
+    };
 
     function renderFilters() {
-      filtersEl.innerHTML = areas.map(a => `
-        <button onclick="setArea('${a}')" class="px-3.5 py-1.5 rounded-full text-xs border transition ${
-          a === activeArea ? 'bg-emerald-400 text-slate-950 border-emerald-400 font-bold' : 'border-slate-700 text-slate-300 hover:border-slate-500'
-        }">${a}</button>
-      `).join("");
+      const allLabel = i18n[lang].all;
+      const areas = [allLabel, ...new Set(cars.map(c => c.area))];
+      if (!areas.includes(activeArea)) activeArea = allLabel;
+      const el = document.getElementById("areaFilters");
+      el.innerHTML = areas.map(a => `<button data-area="${a}" class="area-btn px-3 py-1.5 rounded-full text-xs border ${a === activeArea ? "bg-emerald-400 text-slate-950 border-emerald-400 font-bold" : "border-slate-700 text-slate-300"}">${a}</button>`).join("");
+      el.querySelectorAll(".area-btn").forEach(b => b.onclick = () => { activeArea = b.dataset.area; renderFilters(); renderCars(); });
     }
-    function setArea(a) { activeArea = a; renderFilters(); renderCars(); }
 
     function renderCars() {
-      const list = activeArea === "Hamısı" ? cars : cars.filter(c => c.area === activeArea);
-      gridEl.innerHTML = list.map(c => {
-        const barColor = c.fuel >= 75 ? "bg-emerald-400" : c.fuel >= 50 ? "bg-amber-400" : "bg-red-400";
-        return `
-        <div class="glass rounded-2xl p-5 flex flex-col justify-between hover:border-emerald-400/40 transition">
+      const t = i18n[lang];
+      const list = activeArea === t.all ? cars : cars.filter(c => c.area === activeArea);
+      document.getElementById("carsGrid").innerHTML = list.map(c => `
+        <div class="glass rounded-2xl p-5 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300 font-medium">${c.area}</span>
-              <span class="text-xs text-slate-400">${c.type}</span>
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300">${c.area}</span>
+              <span class="font-mono text-cyan-300">${c.gpsId}</span>
             </div>
-            <h3 class="font-bold text-xl mt-3">${c.name}</h3>
-            <p class="text-sm text-slate-400 mt-0.5"><span class="text-white font-bold">${c.rate.toFixed(2)} ₼</span> / dəqiqə</p>
-            <!-- Doluluq zolağı -->
-            <div class="mt-4">
-              <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-                <span>${c.type === "Elektrik" ? "Batareya" : "Yanacaq"}</span>
-                <span>${c.fuel}%</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div class="${barColor} h-full rounded-full" style="width: ${c.fuel}%"></div>
-              </div>
-            </div>
+            <h3 class="text-lg font-bold mt-3">${c.name}</h3>
+            <p class="text-xs text-slate-400 mt-1">${t.fuel}: ${c.fuel}% • ${c.rate.toFixed(2)} ${t.rate}</p>
           </div>
-          <button onclick="openModal('${c.name}', '${c.area}', ${c.rate})" class="mt-5 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-400 hover:text-slate-950 text-sm font-bold transition">
-            Bron et
-          </button>
-        </div>`;
-      }).join("");
+          <button data-car="${c.id}" class="book-btn mt-4 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-400 hover:text-slate-950 text-xs font-bold transition">${t.bookBtn}</button>
+        </div>
+      `).join("");
+      document.querySelectorAll(".book-btn").forEach(btn => btn.onclick = () => {
+        selectedCar = cars.find(c => c.id === Number(btn.dataset.car));
+        document.getElementById("bookCarInfo").textContent = `${selectedCar.name} (${selectedCar.area} • ${selectedCar.gpsId})`;
+        document.getElementById("bookWarning").textContent = safetyPassed ? i18n[lang].checkedOk : i18n[lang].needCheck;
+        document.getElementById("bookModal").classList.remove("hidden");
+      });
     }
 
-    // Kalkulyator
-    const range = document.getElementById("minutesRange");
-    range.oninput = () => {
-      const m = Number(range.value);
-      document.getElementById("minutesLabel").textContent = `${m} dəqiqə`;
-      document.getElementById("priceLabel").textContent = `${(m * 0.25).toFixed(2)} ₼`;
+    // 3D-like car preview controls
+    const stage = document.getElementById("car3dStage"), card = document.getElementById("car3dCard");
+    stage.addEventListener("mousemove", (e) => {
+      const r = stage.getBoundingClientRect();
+      card.style.transform = `rotateY(${((e.clientX - r.left) / r.width - 0.5) * 22}deg) rotateX(${-((e.clientY - r.top) / r.height - 0.5) * 16}deg)`;
+    });
+    stage.addEventListener("mouseleave", () => card.style.transform = "rotateY(0deg) rotateX(0deg)");
+    window.showSpot = (msg) => document.getElementById("spotInfo").textContent = msg;
+
+    let lightsOn = false, unlocked = false;
+    document.getElementById("toggleLightsBtn").onclick = (e) => {
+      lightsOn = !lightsOn;
+      document.getElementById("headlightBeam").setAttribute("fill", lightsOn ? "rgba(250,204,21,0.55)" : "rgba(250,204,21,0.0)");
+      e.target.classList.toggle("bg-amber-400/25", lightsOn);
+    };
+    document.getElementById("toggleLockBtn").onclick = (e) => {
+      unlocked = !unlocked;
+      document.getElementById("carLights").style.opacity = unlocked ? "1" : "0";
+      e.target.textContent = unlocked ? "Locked" : "Unlock";
+      showSpot(unlocked ? "Doors unlocked • Ready" : "Doors locked • Protected");
     };
 
-    // Modal & Canlı 15 Dəqiqəlik Taymer
-    let selectedCar = "";
-    let timerId = null;
-    const modal = document.getElementById("modal");
+    const closeBook = () => document.getElementById("bookModal").classList.add("hidden");
+    document.getElementById("cancelBookBtn").onclick = closeBook;
+    document.getElementById("cancelBookBtn2").onclick = closeBook;
 
-    function openModal(name, area, rate) {
-      selectedCar = `${name} (${area})`;
-      document.getElementById("modalTitle").textContent = name;
-      document.getElementById("modalSub").textContent = `Yer: ${area} • Tarif: ${rate.toFixed(2)} ₼/dəq`;
-      modal.classList.remove("hidden");
-    }
-    function closeModal() { modal.classList.add("hidden"); }
+    document.getElementById("confirmBookBtn").onclick = () => {
+      closeBook();
+      const [destLat, destLng] = document.getElementById("destSelect").value.split(",").map(Number);
+      const start = selectedCar.coords;
+      const mid = [(start[0] + destLat) / 2 + 0.006, (start[1] + destLng) / 2 - 0.007];
+      const waypoints = [start, mid, [destLat, destLng]];
+      gpsLog = [];
 
-    document.getElementById("bookingForm").onsubmit = (e) => {
-      e.preventDefault();
-      closeModal();
-      const user = document.getElementById("userName").value;
-      document.getElementById("activeCarText").textContent = `${selectedCar} — ${user} adına saxlanılıb`;
-      document.getElementById("activeBanner").classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (routeLine) map.removeLayer(routeLine);
+      if (movingMarker) map.removeLayer(movingMarker);
+      routeLine = L.polyline([], { color: "#22d3ee", weight: 5, opacity: 0.95 }).addTo(map);
+      movingMarker = L.circleMarker(start, { radius: 10, fillColor: "#facc15", color: "#020617", weight: 2, fillOpacity: 1 }).addTo(map);
+      map.fitBounds(L.latLngBounds(waypoints).pad(0.25));
 
-      let secs = 15 * 60;
-      clearInterval(timerId);
-      const updateTimer = () => {
-        const m = String(Math.floor(secs / 60)).padStart(2, "0");
-        const s = String(secs % 60).padStart(2, "0");
-        document.getElementById("countdown").textContent = `${m}:${s}`;
-        if (secs > 0) secs--; else cancelBooking();
-      };
-      updateTimer();
-      timerId = setInterval(updateTimer, 1000);
+      const driver = document.getElementById("driverName").value || "Guest";
+      const qrCode = `NFC-${Math.floor(100000 + Math.random() * 900000)}`;
+      document.getElementById("tripBanner").classList.remove("hidden");
+      document.getElementById("tripSummary").textContent = `${selectedCar.name} • ${driver} • ${selectedCar.gpsId}`;
+      document.getElementById("qrPassText").textContent = `QR/NFC Pass: ${qrCode} (Unlocked)`;
+
+      clearInterval(tripTimer);
+      let step = 0, totalSteps = 40;
+      tripTimer = setInterval(() => {
+        step++;
+        const frac = step / totalSteps;
+        const idx = frac < 0.5 ? 0 : 1;
+        const localT = frac < 0.5 ? frac * 2 : (frac - 0.5) * 2;
+        const pt = [
+          waypoints[idx][0] + (waypoints[idx + 1][0] - waypoints[idx][0]) * localT,
+          waypoints[idx][1] + (waypoints[idx + 1][1] - waypoints[idx][1]) * localT
+        ];
+        routeLine.addLatLng(pt);
+        movingMarker.setLatLng(pt);
+        gpsLog.push({ t: new Date().toISOString(), lat: pt[0], lng: pt[1] });
+        document.getElementById("gpsCoords").textContent = `LAT ${pt[0].toFixed(4)} | LNG ${pt[1].toFixed(4)}`;
+        document.getElementById("tripProgress").textContent = `${Math.round(frac * 100)}%`;
+        if (step >= totalSteps) clearInterval(tripTimer);
+      }, 250);
     };
 
-    function cancelBooking() {
-      clearInterval(timerId);
-      document.getElementById("activeBanner").classList.add("hidden");
-    }
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify({ car: selectedCar, log: gpsLog }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `driveaz-gps-${Date.now()}.json`;
+      a.click();
+    };
 
-    renderFilters();
-    renderCars();
+    document.getElementById("stopTripBtn").onclick = () => {
+      clearInterval(tripTimer);
+      document.getElementById("tripBanner").classList.add("hidden");
+      const km = (gpsLog.length * 0.14).toFixed(1);
+      const co2 = (km * 0.12).toFixed(2);
+      document.getElementById("summaryStats").textContent = `~${km} km • ~${co2} kg CO₂ qənaət • ${gpsLog.length} GPS nöqtəsi`;
+      document.getElementById("summaryBanner").classList.remove("hidden");
+    };
+
+    document.getElementById("openDamageBtn").onclick = () => document.getElementById("damageModal").classList.remove("hidden");
+    document.getElementById("closeDamageBtn").onclick = () => document.getElementById("damageModal").classList.add("hidden");
+    document.getElementById("resolveDamageBtn").onclick = () => {
+      const type = document.getElementById("dmgType").value, plan = document.getElementById("dmgPlan").value;
+      const coverage = plan === "shield" ? "0 ₼ (Zero-Stress Shield)" : "45 ₼ (Demo limit)";
+      const action = type === "tire" ? "Mobil təkər servisi göndərildi + ehtiyat kredit açıldı."
+        : type === "tech" ? "Uzaqdan diaqnostika tamamlandı; 0 ₼ kompensasiya."
+          : "GPS foto-qeydiyyatı bağlandı; kosmetik cızıq qoruma ilə həll olundu.";
+      const res = document.getElementById("dmgResult");
+      res.innerHTML = `<div class="font-bold text-emerald-300">✓ Ticket #SH-${Math.floor(1000 + Math.random()*9000)}</div><div><b>Coverage:</b> ${coverage}</div><div class="text-slate-300">${action}</div>`;
+      res.classList.remove("hidden");
+    };
+
+    applyLang();
   </script>
 </body>
 </html>
