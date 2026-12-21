@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DriveAtlas Cyber — 100 Fleet, Radar Map & 3D Garage</title>
+  <title>DriveAtlas Cyber — 140 Luxury Fleet, Radar Map & 3D Garage</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -48,7 +48,6 @@
     .photo-btn:hover { transform: translateY(-2px); border-color: #22d3ee; }
     .photo-btn.active { border-color: #34d399; box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.45); }
 
-    /* Yeni Radar / Cyber Xəritə dizaynı */
     .map-stage { perspective: 1250px; }
     .map-3d {
       transform: rotateX(20deg) scale(1.02);
@@ -71,7 +70,6 @@
     }
     .leaflet-popup-tip { background: #020617; }
 
-    /* Kənar Bakı şəkil zolaqları */
     .edge-rail {
       position: fixed;
       top: 76px;
@@ -118,7 +116,6 @@
 </head>
 <body class="min-h-screen font-sans antialiased">
 
-  <!-- Left Edge Baku Streets -->
   <aside class="edge-rail edge-left" aria-label="Baku left landmarks">
     <button onclick="focusZone('Bakı', [40.3661, 49.8372], 15)" class="edge-tile">
       <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Maiden_Tower_Baku_2018.jpg/640px-Maiden_Tower_Baku_2018.jpg" alt="İçərişəhər" onerror="this.style.display='none'" />
@@ -134,7 +131,6 @@
     </button>
   </aside>
 
-  <!-- Right Edge Baku Streets -->
   <aside class="edge-rail edge-right" aria-label="Baku right landmarks">
     <button onclick="focusZone('Bakı', [40.3806, 49.8920], 15)" class="edge-tile">
       <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Baku_White_City_office_building.jpg/640px-Baku_White_City_office_building.jpg" alt="Ağ Şəhər" onerror="this.style.display='none'" />
@@ -150,14 +146,13 @@
     </button>
   </aside>
 
-  <!-- Header -->
   <header class="sticky top-0 z-40 glass border-x-0 border-t-0">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-indigo-500 text-slate-950 font-black flex items-center justify-center text-sm">DA</div>
         <div>
           <div class="font-black text-lg leading-none tracking-tight">DRIVE<span class="text-cyan-400">ATLAS</span></div>
-          <div id="topSub" class="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-300/90 mt-1">100 GPS Fleet • Dark Radar</div>
+          <div id="topSub" class="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-300/90 mt-1">140 GPS Fleet • Dark Radar</div>
         </div>
       </div>
 
@@ -175,7 +170,6 @@
   </header>
 
   <div class="main-shell">
-    <!-- Active GPS Trip Banner -->
     <div id="tripBanner" class="hidden max-w-7xl mx-auto px-4 pt-4">
       <div class="rounded-2xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/15 to-indigo-500/20 border border-cyan-400/45 p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="text-xs sm:text-sm">
@@ -192,7 +186,6 @@
       </div>
     </div>
 
-    <!-- Summary Strip -->
     <div id="summaryBanner" class="hidden max-w-7xl mx-auto px-4 pt-4">
       <div class="glass rounded-2xl p-3.5 flex items-center justify-between text-xs sm:text-sm border-emerald-400/40">
         <div><b class="text-emerald-400">Səfər Yekunu:</b> <span id="summaryStats" class="font-mono text-slate-200"></span></div>
@@ -200,32 +193,29 @@
       </div>
     </div>
 
-    <!-- Visual Baku Landmark Buttons -->
     <section class="max-w-7xl mx-auto px-4 pt-5 pb-2">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <h2 class="text-sm font-mono uppercase tracking-widest text-cyan-300">Bakı Zonaları (Şəkilli Düymələr)</h2>
         <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-          <button data-cat="all" class="cat-btn px-3 py-1 rounded-lg bg-cyan-400 text-slate-950 font-bold">100 Hamısı</button>
+          <button data-cat="all" class="cat-btn px-3 py-1 rounded-lg bg-cyan-400 text-slate-950 font-bold">140 Hamısı</button>
           <button data-cat="luxury" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-amber-400/40 text-amber-300">Lüks & Super</button>
           <button data-cat="EV" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-emerald-400/40 text-emerald-300">EV</button>
-          <button data-cat="BakuOnly" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">75 Bakı</button>
+          <button data-cat="BakuOnly" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">Bakı</button>
         </div>
       </div>
       <div id="landmarkButtons" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </section>
 
-    <!-- Visual Region Buttons -->
     <section class="max-w-7xl mx-auto px-4 py-2">
       <div id="regionButtons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
     </section>
 
-    <!-- Radar Map + Safety & Tariff -->
     <section class="max-w-7xl mx-auto px-4 py-4 grid lg:grid-cols-12 gap-5">
       <div class="lg:col-span-8 glass rounded-3xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 id="mapTitle" class="font-bold text-lg">Cyber Radar 3D Trayektoriya Xəritəsi</h2>
-            <p class="text-xs text-slate-400">CartoDB Dark Matter radar təbəqəsi • 100 GPS marker • 3D perspektiv</p>
+            <p class="text-xs text-slate-400">CartoDB Dark Matter radar təbəqəsi • 140 GPS marker • 3D perspektiv</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <select id="fromRegion" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-semibold"></select>
@@ -272,7 +262,6 @@
       </div>
     </section>
 
-    <!-- Fleet Grid (Paginated so 100 cars stay fast & crisp) -->
     <section class="max-w-7xl mx-auto px-4 py-6">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h2 class="text-2xl font-bold tracking-tight">GPS-li Donanma</h2>
@@ -285,7 +274,6 @@
     </section>
   </div>
 
-  <!-- Booking Modal with Brand-Specific 3D-like Car Showcase -->
   <div id="bookModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-lg w-full p-6 border-slate-600/80 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -322,7 +310,6 @@
     </div>
   </div>
 
-  <!-- Damage Modal -->
   <div id="damageModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-lg w-full p-6 border-slate-600/80 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -388,27 +375,33 @@
     const bakuSpots = ["28 May", "İçərişəhər", "Ağ Şəhər", "Gənclik", "Elmlər", "Port Baku", "Nərimanov", "Xətai", "Bulvar", "Nizami küç."];
     const catalog = [
       { brand: "Lamborghini", model: "Revuelto", tier: "luxury", type: "Hybrid", rate: 1.85, stroke: "#facc15" },
+      { brand: "Lamborghini", model: "Huracán STO", tier: "luxury", type: "Petrol", rate: 1.95, stroke: "#fde047" },
       { brand: "Lamborghini", model: "Urus Performante", tier: "luxury", type: "Petrol", rate: 1.55, stroke: "#fbbf24" },
-      { brand: "Porsche", model: "911 GT3", tier: "luxury", type: "Petrol", rate: 1.35, stroke: "#38bdf8" },
-      { brand: "Porsche", model: "Taycan Turbo", tier: "luxury", type: "EV", rate: 1.15, stroke: "#22d3ee" },
-      { brand: "Mercedes", model: "AMG GT 63", tier: "luxury", type: "Petrol", rate: 1.25, stroke: "#e2e8f0" },
-      { brand: "Mercedes", model: "EQS 580", tier: "luxury", type: "EV", rate: 0.95, stroke: "#34d399" },
-      { brand: "BMW", model: "M4 Competition", tier: "luxury", type: "Petrol", rate: 1.10, stroke: "#60a5fa" },
-      { brand: "BMW", model: "iX M60", tier: "luxury", type: "EV", rate: 0.88, stroke: "#38bdf8" },
-      { brand: "BYD", model: "Seagull", tier: "standard", type: "EV", rate: 0.24, stroke: "#34d399" },
-      { brand: "Tesla", model: "Model 3", tier: "standard", type: "EV", rate: 0.42, stroke: "#22d3ee" },
-      { brand: "Toyota", model: "Corolla", tier: "standard", type: "Hybrid", rate: 0.30, stroke: "#94a3b8" },
-      { brand: "Hyundai", model: "i20", tier: "standard", type: "Petrol", rate: 0.25, stroke: "#cbd5e1" }
+      { brand: "Porsche", model: "911 GT3 RS", tier: "luxury", type: "Petrol", rate: 1.65, stroke: "#38bdf8" },
+      { brand: "Porsche", model: "Panamera Turbo E-Hybrid", tier: "luxury", type: "Hybrid", rate: 1.25, stroke: "#7dd3fc" },
+      { brand: "Porsche", model: "Taycan Turbo GT", tier: "luxury", type: "EV", rate: 1.30, stroke: "#22d3ee" },
+      { brand: "Mercedes", model: "AMG GT 63 S", tier: "luxury", type: "Petrol", rate: 1.35, stroke: "#e2e8f0" },
+      { brand: "Mercedes", model: "Maybach S680", tier: "luxury", type: "Petrol", rate: 1.75, stroke: "#f8fafc" },
+      { brand: "Mercedes", model: "G63 AMG", tier: "luxury", type: "Petrol", rate: 1.60, stroke: "#cbd5e1" },
+      { brand: "BMW", model: "M8 Competition", tier: "luxury", type: "Petrol", rate: 1.22, stroke: "#60a5fa" },
+      { brand: "BMW", model: "XM Label", tier: "luxury", type: "Hybrid", rate: 1.32, stroke: "#93c5fd" },
+      { brand: "BMW", model: "i7 M70", tier: "luxury", type: "EV", rate: 1.05, stroke: "#38bdf8" },
+      { brand: "Ferrari", model: "296 GTB", tier: "luxury", type: "Hybrid", rate: 2.10, stroke: "#f87171" },
+      { brand: "Aston Martin", model: "DB12", tier: "luxury", type: "Petrol", rate: 1.70, stroke: "#34d399" },
+      { brand: "Bentley", model: "Continental GT Speed", tier: "luxury", type: "Hybrid", rate: 1.80, stroke: "#a7f3d0" },
+      { brand: "Rolls-Royce", model: "Spectre", tier: "luxury", type: "EV", rate: 2.25, stroke: "#e0e7ff" },
+      { brand: "Tesla", model: "Model S Plaid", tier: "luxury", type: "EV", rate: 0.90, stroke: "#22d3ee" },
+      { brand: "BYD", model: "Seagull", tier: "standard", type: "EV", rate: 0.24, stroke: "#34d399" }
     ];
 
-    // Generate 100 cars (75 in Baku, 25 across regions)
-    const cars = Array.from({ length: 100 }, (_, i) => {
-      const isBaku = i < 75;
+    // 140 avtomobil (105 Bakı, 35 bölgələr — lüks/superkar üstünlüklü)
+    const cars = Array.from({ length: 140 }, (_, i) => {
+      const isBaku = i < 105;
       const reg = isBaku ? regions[0] : regions[1 + (i % (regions.length - 1))];
       const item = catalog[i % catalog.length];
       const spot = isBaku ? bakuSpots[i % bakuSpots.length] : `${reg.name} Hub`;
-      const jitterLat = (Math.sin(i * 12.9898) * 0.035);
-      const jitterLng = (Math.cos(i * 78.233) * 0.045);
+      const jitterLat = (Math.sin(i * 12.9898) * 0.038);
+      const jitterLng = (Math.cos(i * 78.233) * 0.048);
       return {
         id: i + 1,
         brand: item.brand,
@@ -419,7 +412,7 @@
         type: item.type,
         stroke: item.stroke,
         rate: item.rate,
-        fuel: 62 + (i * 7) % 38,
+        fuel: 65 + (i * 7) % 35,
         coords: [reg.coords[0] + jitterLat, reg.coords[1] + jitterLng],
         gpsId: `DA-${String(100 + i).padStart(3, "0")}`
       };
@@ -429,13 +422,13 @@
       const wheel = `<circle cx="112" cy="118" r="21" fill="#020617" stroke="#e2e8f0" stroke-width="4"/><circle cx="318" cy="118" r="21" fill="#020617" stroke="#e2e8f0" stroke-width="4"/>`;
       const shadow = `<ellipse cx="215" cy="135" rx="165" ry="11" fill="rgba(0,0,0,0.65)"/>`;
       const beam = `<path id="headlightBeam" d="M382 96 L420 82 L420 112 Z" fill="rgba(250,204,21,0.0)"/>`;
-      if (brand === "Lamborghini") {
+      if (brand === "Lamborghini" || brand === "Ferrari") {
         return `${shadow}<polygon points="32,112 72,72 155,44 295,46 392,88 390,116 34,116" fill="#0f172a" stroke="${stroke}" stroke-width="3"/><polygon points="122,72 172,53 268,54 316,76" fill="rgba(250,204,21,0.22)" stroke="#fef08a" stroke-width="1.5"/>${wheel}${beam}`;
       }
-      if (brand === "Porsche") {
+      if (brand === "Porsche" || brand === "Aston Martin" || brand === "Bentley") {
         return `${shadow}<path d="M40 110 Q95 54 195 45 Q298 44 386 92 L384 116 L40 116 Z" fill="#0f172a" stroke="${stroke}" stroke-width="3"/><path d="M115 72 Q188 52 278 58 L322 78 Z" fill="rgba(56,189,248,0.25)" stroke="#7dd3fc" stroke-width="1.5"/>${wheel}${beam}`;
       }
-      if (brand === "Mercedes") {
+      if (brand === "Mercedes" || brand === "Rolls-Royce") {
         return `${shadow}<path d="M44 108 L84 64 Q148 45 256 46 Q336 48 386 92 L384 116 L44 116 Z" fill="#0f172a" stroke="${stroke}" stroke-width="3"/><path d="M110 68 L175 53 L268 54 L318 74 Z" fill="rgba(226,232,240,0.22)" stroke="#f8fafc" stroke-width="1.5"/>${wheel}${beam}`;
       }
       if (brand === "BMW") {
@@ -445,15 +438,14 @@
     }
 
     const i18n = {
-      az: { topSub: "100 GPS Donanma • Radar Xəritə", damageNav: "Zədə / Həll", all: "Hamısı", bookBtn: "Bron & 3D Qaraj", needCheck: "Tövsiyə: əvvəl yoxlamanı et.", checkedOk: "Yoxlama keçildi — GPS aktivdir." },
-      en: { topSub: "100 GPS Fleet • Dark Radar", damageNav: "Damage / Fix", all: "All", bookBtn: "Book & 3D Garage", needCheck: "Tip: run safety check first.", checkedOk: "Safety check passed." },
-      ru: { topSub: "100 Авто с GPS • Радар", damageNav: "Урон / Решение", all: "Все", bookBtn: "Бронь и 3D-гараж", needCheck: "Совет: пройдите проверку.", checkedOk: "Проверка пройдена." }
+      az: { topSub: "140 GPS Donanma • Radar Xəritə", damageNav: "Zədə / Həll", all: "Hamısı", bookBtn: "Bron & 3D Qaraj", needCheck: "Tövsiyə: əvvəl yoxlamanı et.", checkedOk: "Yoxlama keçildi — GPS aktivdir." },
+      en: { topSub: "140 GPS Fleet • Dark Radar", damageNav: "Damage / Fix", all: "All", bookBtn: "Book & 3D Garage", needCheck: "Tip: run safety check first.", checkedOk: "Safety check passed." },
+      ru: { topSub: "140 Авто с GPS • Радар", damageNav: "Урон / Решение", all: "Все", bookBtn: "Бронь и 3D-гараж", needCheck: "Совет: пройдите проверку.", checkedOk: "Проверка пройдена." }
     };
 
     let lang = "az", activeRegion = "Bakı", activeLandmark = "İçərişəhər", activeCat = "all", showAllCars = false;
     let safetyPassed = false, selectedCar = null, routeLine = null, movingMarker = null, tripTimer = null, gpsLog = [];
 
-    // CartoDB Dark Matter Radar Map
     const map = L.map("map").setView([40.375, 49.855], 12);
     L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
       subdomains: "abcd", maxZoom: 19, attribution: "&copy; CARTO"
@@ -643,51 +635,66 @@
     document.getElementById("cancelBookBtn").onclick = closeBook;
     document.getElementById("cancelBookBtn2").onclick = closeBook;
 
+    function buildSmoothRoute(start, end, steps = 50) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const arc = Math.sin(Math.PI * t) * 0.08;
+        pts.push([
+          start[0] + (end[0] - start[0]) * t + arc * 0.45,
+          start[1] + (end[1] - start[1]) * t - arc * 0.55
+        ]);
+      }
+      return pts;
+    }
+
     document.getElementById("confirmBookBtn").onclick = () => {
       closeBook();
-      const startReg = regions.find(r => r.name === fromSel.value);
-      const endReg = regions.find(r => r.name === toSel.value);
-      const start = selectedCar ? selectedCar.coords : startReg.coords;
-      const end = endReg.coords;
-      const waypoints = [start, [(start[0] + end[0]) / 2 + 0.14, (start[1] + end[1]) / 2], end];
+      const startReg = regions.find(r => r.name === fromSel.value) || regions[0];
+      const endReg = regions.find(r => r.name === toSel.value) || regions[3];
+      const car = selectedCar || cars[0];
+      const waypoints = buildSmoothRoute(car.coords, endReg.coords, 50);
       gpsLog = [];
+
       if (routeLine) map.removeLayer(routeLine);
       if (movingMarker) map.removeLayer(movingMarker);
-      routeLine = L.polyline([], { color: "#34d399", weight: 5, opacity: 0.95 }).addTo(map);
-      movingMarker = L.circleMarker(start, { radius: 9, fillColor: "#facc15", color: "#020617", weight: 3, fillOpacity: 1 }).addTo(map);
-      map.fitBounds(L.latLngBounds(waypoints).pad(0.25));
+      routeLine = L.polyline([waypoints[0]], { color: "#34d399", weight: 5, opacity: 0.95 }).addTo(map);
+      movingMarker = L.circleMarker(waypoints[0], { radius: 9, fillColor: "#facc15", color: "#020617", weight: 3, fillOpacity: 1 }).addTo(map);
+      map.panTo(waypoints[0], { animate: true });
 
-      const driver = document.getElementById("driverName").value || "Guest";
+      const driver = document.getElementById("driverName").value.trim() || "Guest";
       document.getElementById("tripBanner").classList.remove("hidden");
-      document.getElementById("tripSummary").textContent = `${selectedCar.name} (${driver}): ${fromSel.value} → ${toSel.value}`;
+      document.getElementById("tripSummary").textContent = `${car.name} (${driver}): ${fromSel.value} → ${toSel.value}`;
       document.getElementById("qrPassText").textContent = `QR: NFC-${Math.floor(100000 + Math.random() * 900000)}`;
 
       clearInterval(tripTimer);
-      let step = 0, totalSteps = 40;
+      let idx = 0;
       tripTimer = setInterval(() => {
-        step++;
-        const frac = step / totalSteps;
-        const idx = frac < 0.5 ? 0 : 1;
-        const lt = frac < 0.5 ? frac * 2 : (frac - 0.5) * 2;
-        const pt = [waypoints[idx][0] + (waypoints[idx + 1][0] - waypoints[idx][0]) * lt, waypoints[idx][1] + (waypoints[idx + 1][1] - waypoints[idx][1]) * lt];
+        if (idx >= waypoints.length) {
+          clearInterval(tripTimer);
+          document.getElementById("tripProgress").textContent = "100%";
+          return;
+        }
+        const pt = waypoints[idx];
         routeLine.addLatLng(pt);
         movingMarker.setLatLng(pt);
-        gpsLog.push({ t: new Date().toISOString(), lat: pt[0], lng: pt[1] });
+        gpsLog.push({ t: new Date().toISOString(), lat: Number(pt[0].toFixed(5)), lng: Number(pt[1].toFixed(5)) });
         document.getElementById("gpsCoords").textContent = `${pt[0].toFixed(3)}, ${pt[1].toFixed(3)}`;
-        document.getElementById("tripProgress").textContent = `${Math.round(frac * 100)}%`;
-        if (step >= totalSteps) clearInterval(tripTimer);
-      }, 220);
+        document.getElementById("tripProgress").textContent = `${Math.round(((idx + 1) / waypoints.length) * 100)}%`;
+        idx++;
+      }, 140);
     };
 
     document.getElementById("exportJsonBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify({ car: selectedCar, from: fromSel.value, to: toSel.value, log: gpsLog }, null, 2)], { type: "application/json" });
+      const payload = { car: selectedCar || cars[0], from: fromSel.value, to: toSel.value, points: gpsLog.length, log: gpsLog };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `driveatlas-gps-${Date.now()}.json`; a.click();
     };
 
     document.getElementById("stopTripBtn").onclick = () => {
       clearInterval(tripTimer);
       document.getElementById("tripBanner").classList.add("hidden");
-      const km = (gpsLog.length * 0.85).toFixed(1);
+      const km = Math.max(1.2, gpsLog.length * 0.85).toFixed(1);
       document.getElementById("summaryStats").textContent = `~${km} km • ~${(km * 0.12).toFixed(1)} kg CO₂ qənaət • ${gpsLog.length} GPS nöqtəsi`;
       document.getElementById("summaryBanner").classList.remove("hidden");
     };
