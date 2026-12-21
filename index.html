@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DriveAZ Cyber — Baku Future Mobility</title>
+  <title>DriveAZ Cyber — Baku Fleet & Edge Atlas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -14,19 +14,20 @@
       background-image:
         radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.14), transparent 38%),
         radial-gradient(circle at 85% 12%, rgba(34, 211, 238, 0.14), transparent 40%),
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+      overflow-x: hidden;
     }
     .glass {
-      background: rgba(10, 15, 28, 0.72);
+      background: rgba(10, 15, 28, 0.78);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(148, 163, 184, 0.16);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
     .neon-border:hover {
-      border-color: rgba(52, 211, 153, 0.6);
-      box-shadow: 0 0 28px rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 26px rgba(16, 185, 129, 0.18);
     }
     .map-stage { perspective: 1200px; }
     .map-3d {
@@ -49,26 +50,98 @@
       border-radius: 12px;
     }
     .leaflet-popup-tip { background: #0f172a; }
-    @keyframes slowZoom {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-      100% { transform: scale(1); }
+    .edge-rail {
+      position: fixed;
+      top: 76px;
+      bottom: 20px;
+      width: 112px;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
     }
-    .ken-burns { animation: slowZoom 18s ease-in-out infinite; }
+    @media (min-width: 1480px) {
+      .edge-rail { display: flex; }
+      .main-shell { padding-left: 128px; padding-right: 128px; }
+    }
+    .edge-left { left: 10px; }
+    .edge-right { right: 10px; }
+    .edge-tile {
+      position: relative;
+      flex: 1;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.95));
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .edge-tile:hover {
+      transform: scale(1.03);
+      border-color: rgba(52, 211, 153, 0.75);
+    }
+    .edge-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.72;
+    }
+    .edge-label {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 6px 6px 7px;
+      background: linear-gradient(to top, rgba(3, 7, 18, 0.95), transparent);
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      color: #e2e8f0;
+      letter-spacing: 0.02em;
+    }
   </style>
 </head>
 <body class="min-h-screen font-sans antialiased">
+
+  <!-- Left Edge Baku Streets/Places -->
+  <aside class="edge-rail edge-left" aria-label="Baku left landmarks">
+    <button onclick="focusZone('Bakı', [40.3661, 49.8372], 15)" class="edge-tile">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Maiden_Tower_Baku_2018.jpg/640px-Maiden_Tower_Baku_2018.jpg" alt="İçərişəhər" onerror="this.style.display='none'" />
+      <span class="edge-label">İçərişəhər</span>
+    </button>
+    <button onclick="focusZone('Bakı', [40.3728, 49.8384], 15)" class="edge-tile">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Nizami_Street%2C_Baku.jpg/640px-Nizami_Street%2C_Baku.jpg" alt="Nizami küçəsi" onerror="this.style.display='none'" />
+      <span class="edge-label">Nizami küç.</span>
+    </button>
+    <button onclick="focusZone('Bakı', [40.3547, 49.8315], 15)" class="edge-tile">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Baku_Boulevard_at_night.jpg/640px-Baku_Boulevard_at_night.jpg" alt="Bulvar" onerror="this.style.display='none'" />
+      <span class="edge-label">Bulvar</span>
+    </button>
+  </aside>
+
+  <!-- Right Edge Baku Streets/Places -->
+  <aside class="edge-rail edge-right" aria-label="Baku right landmarks">
+    <button onclick="focusZone('Bakı', [40.3806, 49.8920], 15)" class="edge-tile">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Baku_White_City_office_building.jpg/640px-Baku_White_City_office_building.jpg" alt="Ağ Şəhər" onerror="this.style.display='none'" />
+      <span class="edge-label">Ağ Şəhər</span>
+    </button>
+    <button onclick="focusZone('Bakı', [40.3694, 49.8492], 15)" class="edge-tile">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Flame_Towers_at_night%2C_Baku.jpg/640px-Flame_Towers_at_night%2C_Baku.jpg" alt="Neftçilər pr." onerror="this.style.display='none'" />
+      <span class="edge-label">Neftçilər pr.</span>
+    </button>
+    <button onclick="focusZone('Bakı', [40.3959, 49.8678], 15)" class="edge-tile">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Heydar_Aliyev_Cultural_Center.jpg/640px-Heydar_Aliyev_Cultural_Center.jpg" alt="H. Əliyev pr." onerror="this.style.display='none'" />
+      <span class="edge-label">H. Əliyev pr.</span>
+    </button>
+  </aside>
 
   <!-- Navbar -->
   <header class="sticky top-0 z-40 glass border-x-0 border-t-0">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950 font-black flex items-center justify-center text-sm shadow-lg shadow-emerald-500/20">
-          D3
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950 font-black flex items-center justify-center text-sm shadow-lg shadow-emerald-500/20">D3</div>
         <div>
           <div class="font-black text-lg leading-none tracking-tight">DRIVE<span class="text-emerald-400">AZ</span></div>
-          <div id="topSub" class="text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-300/80 mt-1">Future Mobility • Baku & Regions</div>
+          <div id="topSub" class="text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-300/80 mt-1">Baku Primary Fleet • 8 Regions</div>
         </div>
       </div>
 
@@ -85,192 +158,139 @@
     </div>
   </header>
 
-  <!-- Active Trip Strip -->
-  <div id="tripBanner" class="hidden max-w-7xl mx-auto px-4 pt-4">
-    <div class="rounded-2xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/15 to-indigo-500/20 border border-emerald-400/40 p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="text-xs sm:text-sm">
-        <span class="font-mono font-black text-emerald-300 mr-2">● GPS LIVE</span>
-        <span id="tripSummary" class="font-bold"></span>
-        <span id="gpsCoords" class="font-mono text-cyan-300 ml-2"></span>
-        <span id="qrPassText" class="font-mono text-amber-300 font-bold ml-2"></span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span id="tripProgress" class="font-mono font-black text-base px-2.5 py-1 rounded-lg bg-slate-950 text-emerald-300 border border-emerald-500/40">0%</span>
-        <button id="exportJsonBtn" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-cyan-400/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20">JSON Log</button>
-        <button id="stopTripBtn" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-400/40 bg-red-500/15 text-red-300 hover:bg-red-500/25">Bitir</button>
+  <div class="main-shell">
+    <!-- Active Trip Strip -->
+    <div id="tripBanner" class="hidden max-w-7xl mx-auto px-4 pt-4">
+      <div class="rounded-2xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/15 to-indigo-500/20 border border-emerald-400/40 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm">
+          <span class="font-mono font-black text-emerald-300 mr-2">● GPS LIVE</span>
+          <span id="tripSummary" class="font-bold"></span>
+          <span id="gpsCoords" class="font-mono text-cyan-300 ml-2"></span>
+          <span id="qrPassText" class="font-mono text-amber-300 font-bold ml-2"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="tripProgress" class="font-mono font-black text-base px-2.5 py-1 rounded-lg bg-slate-950 text-emerald-300 border border-emerald-500/40">0%</span>
+          <button id="exportJsonBtn" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-cyan-400/40 bg-cyan-500/10 text-cyan-300">JSON Log</button>
+          <button id="stopTripBtn" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-400/40 bg-red-500/15 text-red-300">Bitir</button>
+        </div>
       </div>
     </div>
+
+    <!-- Summary Strip -->
+    <div id="summaryBanner" class="hidden max-w-7xl mx-auto px-4 pt-4">
+      <div class="glass rounded-2xl p-3.5 flex items-center justify-between text-xs sm:text-sm border-emerald-400/40">
+        <div><b class="text-emerald-400" id="summaryTitle">Səfər Yekunu:</b> <span id="summaryStats" class="font-mono text-slate-200"></span></div>
+        <button onclick="document.getElementById('summaryBanner').classList.add('hidden')" class="font-bold px-2 text-slate-400 hover:text-white">✕</button>
+      </div>
+    </div>
+
+    <!-- Compact Hero -->
+    <section class="max-w-7xl mx-auto px-4 pt-6 pb-3">
+      <div class="glass rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="max-w-3xl">
+          <span id="kicker" class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Bakı Mərkəzli Carsharing
+          </span>
+          <h1 id="heroTitle" class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+            Bakıda geniş donanma, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">3D GPS trayektoriya</span> və qalxan.
+          </h1>
+          <p id="heroDesc" class="text-slate-300 mt-3 text-sm sm:text-base">
+            10-u Bakının müxtəlif küçə və zonalarında olmaqla 14 GPS-li maşın, 3D-ə bənzər xəritə, zədə həlli və 3 dil dəstəyi.
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 shrink-0 text-center font-mono">
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700 px-4 py-3">
+            <div class="text-xl font-black text-emerald-400">10</div>
+            <div class="text-[10px] text-slate-400">Bakı maşın</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700 px-4 py-3">
+            <div class="text-xl font-black text-cyan-400">8</div>
+            <div class="text-[10px] text-slate-400">Bölgə</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700 px-4 py-3">
+            <div class="text-xl font-black text-amber-300">3D</div>
+            <div class="text-[10px] text-slate-400">GPS iz</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Region Filter Pills -->
+    <section class="max-w-7xl mx-auto px-4 py-2">
+      <div id="regionPills" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- 3D Map + Sidebar -->
+    <section class="max-w-7xl mx-auto px-4 py-4 grid lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-8 glass rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 id="mapTitle" class="font-bold text-lg">Azərbaycan 3D GPS Trayektoriya Xəritəsi</h2>
+            <p id="mapSub" class="text-xs text-slate-400">Kənarlardakı Bakı küçələrinə və ya bölgələrə basıb xəritəni yönləndir.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="fromRegion" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-semibold"></select>
+            <span class="font-black text-emerald-400">→</span>
+            <select id="toRegion" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-semibold"></select>
+            <button id="toggle3dBtn" class="rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-cyan-300 px-3 py-1.5 font-bold">3D: ON</button>
+          </div>
+        </div>
+
+        <div class="map-stage rounded-2xl overflow-hidden">
+          <div id="mapWrap" class="map-3d rounded-2xl border border-slate-700/80 overflow-hidden">
+            <div id="map" class="dark-map w-full h-[380px] z-10"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 space-y-4">
+        <div class="glass rounded-3xl p-5">
+          <div class="flex items-center justify-between">
+            <h2 id="safetyTitle" class="font-bold text-base">Təhlükəsizlik Yoxlaması</h2>
+            <span id="safetyBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-slate-600 bg-slate-800 text-slate-300">PENDING</span>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono">
+            <div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-slate-400">GPS / GEOFENCE</span><span id="stGps">•••</span></div>
+            <div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-slate-400">BRAKES / TIRES</span><span id="stBrake">•••</span></div>
+            <div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-slate-400">CASCO SHIELD</span><span id="stIns">•••</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">DRIVER ID</span><span id="stId">•••</span></div>
+          </div>
+          <button id="runSafetyBtn" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-95 transition">
+            Yoxlamanı Başlat
+          </button>
+        </div>
+
+        <div class="glass rounded-3xl p-5 text-xs space-y-2.5">
+          <div class="font-bold uppercase tracking-wider text-cyan-300" id="routeCalcTitle">Marşrut və Tarif Müqayisəsi</div>
+          <div class="flex justify-between"><span class="text-slate-400" id="lblDist">Məsafə:</span><span id="estDist" class="font-mono font-bold">—</span></div>
+          <div class="flex justify-between"><span class="text-slate-400" id="lblTime">Təxmini vaxt:</span><span id="estTime" class="font-mono font-bold">—</span></div>
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-center">
+              <div class="text-[10px] text-slate-400">Dəqiqəlik</div>
+              <div id="fareMin" class="font-mono font-black text-white mt-0.5">—</div>
+            </div>
+            <div class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-2 text-center">
+              <div class="text-[10px] text-emerald-300 font-bold">1 Saatlıq</div>
+              <div id="fareHour" class="font-mono font-black text-emerald-300 mt-0.5">—</div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-center">
+              <div class="text-[10px] text-slate-400">Günlük</div>
+              <div id="fareDay" class="font-mono font-black text-white mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fleet Grid -->
+    <section class="max-w-7xl mx-auto px-4 py-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 id="fleetTitle" class="text-2xl font-bold tracking-tight">Mövcud Maşınlar (Bakı + Bölgələr)</h2>
+        <span id="fleetCount" class="text-xs font-mono bg-slate-800 border border-slate-700 text-emerald-300 px-3 py-1 rounded-full"></span>
+      </div>
+      <div id="carsGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
   </div>
-
-  <!-- Summary Strip -->
-  <div id="summaryBanner" class="hidden max-w-7xl mx-auto px-4 pt-4">
-    <div class="glass rounded-2xl p-3.5 flex items-center justify-between text-xs sm:text-sm border-emerald-400/40">
-      <div><b class="text-emerald-400" id="summaryTitle">Səfər Yekunu:</b> <span id="summaryStats" class="font-mono text-slate-200"></span></div>
-      <button onclick="document.getElementById('summaryBanner').classList.add('hidden')" class="font-bold px-2 text-slate-400 hover:text-white">✕</button>
-    </div>
-  </div>
-
-  <!-- Cinematic Hero -->
-  <section class="max-w-7xl mx-auto px-4 pt-6 pb-4">
-    <div class="relative rounded-3xl overflow-hidden border border-slate-700/80 min-h-[340px] flex items-end">
-      <!-- Animated Baku Skyline Backdrop -->
-      <img
-        src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Flame_Towers_at_night%2C_Baku.jpg/1600px-Flame_Towers_at_night%2C_Baku.jpg"
-        alt="Baku Night Skyline"
-        class="absolute inset-0 w-full h-full object-cover ken-burns opacity-55"
-        onerror="this.style.display='none'"
-      />
-      <div class="absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/70 to-transparent"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-[#030712]/90 via-transparent to-transparent"></div>
-
-      <div class="relative z-10 p-6 sm:p-10 max-w-3xl">
-        <span id="kicker" class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mb-4">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Gələcəyin Şəhər Mobilliyi
-        </span>
-        <h1 id="heroTitle" class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-          Bakıdan bölgələrə <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">ağıllı & GPS-li</span> maşın paylaşımı.
-        </h1>
-        <p id="heroDesc" class="text-slate-300 mt-3 text-sm sm:text-base max-w-2xl">
-          Skuter rahatlığını İçərişəhər, Ağ Şəhər, Bulvar və 8 bölgəyə daşıyan 3D trayektoriyalı, zədə-qorumalı yeni nəsil carsharing prototipi.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Creative Baku Visual Zones (Icherisheher, White City, Heydar Aliyev Center, Boulevard) -->
-  <section class="max-w-7xl mx-auto px-4 py-4">
-    <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
-      <div>
-        <h2 id="visualTitle" class="text-xl font-bold tracking-tight">Bakının İkonik Zonaları</h2>
-        <p id="visualSub" class="text-xs text-slate-400">Şəkilə kliklə — xəritə həmin zonaya uçsun və marşrutu ora qursun.</p>
-      </div>
-      <span class="text-[11px] font-mono text-cyan-300/80">● 4 ZONA • LIVE FEED DEMO</span>
-    </div>
-
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Icherisheher -->
-      <button onclick="focusZone('Bakı', [40.3661, 49.8372], 14)" class="group text-left relative rounded-2xl overflow-hidden border border-slate-700/80 h-44 neon-border transition">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Maiden_Tower_Baku_2018.jpg/960px-Maiden_Tower_Baku_2018.jpg" alt="Icherisheher" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-75" onerror="this.style.opacity='0.15'" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
-        <div class="absolute bottom-3 left-3 right-3">
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/30">ZONE 01</span>
-          <div class="font-bold text-base mt-1">İçərişəhər</div>
-          <div class="text-[11px] text-slate-300">Qız Qalası • Yavaş zona</div>
-        </div>
-      </button>
-
-      <!-- White City -->
-      <button onclick="focusZone('Bakı', [40.3806, 49.8920], 14)" class="group text-left relative rounded-2xl overflow-hidden border border-slate-700/80 h-44 neon-border transition">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Baku_White_City_office_building.jpg/960px-Baku_White_City_office_building.jpg" alt="Baku White City" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-75" onerror="this.style.opacity='0.15'" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
-        <div class="absolute bottom-3 left-3 right-3">
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/25 text-cyan-300 border border-cyan-400/30">ZONE 02</span>
-          <div class="font-bold text-base mt-1">Ağ Şəhər</div>
-          <div class="text-[11px] text-slate-300">EV Şarj • Müasir bulvar</div>
-        </div>
-      </button>
-
-      <!-- Heydar Aliyev Center -->
-      <button onclick="focusZone('Bakı', [40.3959, 49.8678], 14)" class="group text-left relative rounded-2xl overflow-hidden border border-slate-700/80 h-44 neon-border transition">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Heydar_Aliyev_Cultural_Center.jpg/960px-Heydar_Aliyev_Cultural_Center.jpg" alt="Heydar Aliyev Center" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-75" onerror="this.style.opacity='0.15'" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
-        <div class="absolute bottom-3 left-3 right-3">
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/25 text-indigo-300 border border-indigo-400/30">ZONE 03</span>
-          <div class="font-bold text-base mt-1">H. Əliyev Mərkəzi</div>
-          <div class="text-[11px] text-slate-300">Gənclik • Sürətli hub</div>
-        </div>
-      </button>
-
-      <!-- Baku Boulevard -->
-      <button onclick="focusZone('Bakı', [40.3547, 49.8315], 14)" class="group text-left relative rounded-2xl overflow-hidden border border-slate-700/80 h-44 neon-border transition">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Baku_Boulevard_at_night.jpg/960px-Baku_Boulevard_at_night.jpg" alt="Baku Boulevard" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-75" onerror="this.style.opacity='0.15'" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
-        <div class="absolute bottom-3 left-3 right-3">
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400/30">ZONE 04</span>
-          <div class="font-bold text-base mt-1">Dənizkənarı Bulvar</div>
-          <div class="text-[11px] text-slate-300">Sahil • Gecə marşrutu</div>
-        </div>
-      </button>
-    </div>
-  </section>
-
-  <!-- Region Filter Pills -->
-  <section class="max-w-7xl mx-auto px-4 py-2">
-    <div id="regionPills" class="flex flex-wrap gap-2"></div>
-  </section>
-
-  <!-- 3D Map + Sidebar -->
-  <section class="max-w-7xl mx-auto px-4 py-4 grid lg:grid-cols-12 gap-5">
-    <div class="lg:col-span-8 glass rounded-3xl p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <h2 id="mapTitle" class="font-bold text-lg">Azərbaycan 3D GPS Trayektoriya Xəritəsi</h2>
-          <p id="mapSub" class="text-xs text-slate-400">Bölgə seç, çıxış və hədəfi təyin et, bron zamanı xəttin çəkilməsinə bax.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <select id="fromRegion" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-semibold"></select>
-          <span class="font-black text-emerald-400">→</span>
-          <select id="toRegion" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-semibold"></select>
-          <button id="toggle3dBtn" class="rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-cyan-300 px-3 py-1.5 font-bold">3D: ON</button>
-        </div>
-      </div>
-
-      <div class="map-stage rounded-2xl overflow-hidden">
-        <div id="mapWrap" class="map-3d rounded-2xl border border-slate-700/80 overflow-hidden">
-          <div id="map" class="dark-map w-full h-[390px] z-10"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="lg:col-span-4 space-y-4">
-      <!-- Safety Card -->
-      <div class="glass rounded-3xl p-5">
-        <div class="flex items-center justify-between">
-          <h2 id="safetyTitle" class="font-bold text-base">Təhlükəsizlik Yoxlaması</h2>
-          <span id="safetyBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-slate-600 bg-slate-800 text-slate-300">PENDING</span>
-        </div>
-        <div class="mt-3 space-y-2 text-xs font-mono">
-          <div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-slate-400">GPS / GEOFENCE</span><span id="stGps">•••</span></div>
-          <div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-slate-400">BRAKES / TIRES</span><span id="stBrake">•••</span></div>
-          <div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-slate-400">CASCO SHIELD</span><span id="stIns">•••</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">DRIVER ID</span><span id="stId">•••</span></div>
-        </div>
-        <button id="runSafetyBtn" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-95 transition">
-          Yoxlamanı Başlat
-        </button>
-      </div>
-
-      <!-- Route Estimate & Tariffs -->
-      <div class="glass rounded-3xl p-5 text-xs space-y-2.5">
-        <div class="font-bold uppercase tracking-wider text-cyan-300" id="routeCalcTitle">Marşrut və Tarif Müqayisəsi</div>
-        <div class="flex justify-between"><span class="text-slate-400" id="lblDist">Məsafə:</span><span id="estDist" class="font-mono font-bold">—</span></div>
-        <div class="flex justify-between"><span class="text-slate-400" id="lblTime">Təxmini vaxt:</span><span id="estTime" class="font-mono font-bold">—</span></div>
-        <div class="grid grid-cols-3 gap-2 pt-2">
-          <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-center">
-            <div class="text-[10px] text-slate-400">Dəqiqəlik</div>
-            <div id="fareMin" class="font-mono font-black text-white mt-0.5">—</div>
-          </div>
-          <div class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-2 text-center">
-            <div class="text-[10px] text-emerald-300 font-bold">1 Saatlıq</div>
-            <div id="fareHour" class="font-mono font-black text-emerald-300 mt-0.5">—</div>
-          </div>
-          <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-center">
-            <div class="text-[10px] text-slate-400">Günlük</div>
-            <div id="fareDay" class="font-mono font-black text-white mt-0.5">—</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Regional Fleet -->
-  <section class="max-w-7xl mx-auto px-4 py-6">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-      <h2 id="fleetTitle" class="text-2xl font-bold tracking-tight">Bölgələr Üzrə Mövcud Maşınlar</h2>
-      <span id="fleetCount" class="text-xs font-mono bg-slate-800 border border-slate-700 text-emerald-300 px-3 py-1 rounded-full"></span>
-    </div>
-    <div id="carsGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-  </section>
 
   <!-- Booking Modal with 3D-like Car Preview -->
   <div id="bookModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -354,14 +374,9 @@
     </div>
   </div>
 
-  <footer class="max-w-7xl mx-auto px-4 py-8 text-xs font-mono text-slate-500 border-t border-slate-900 mt-6 flex flex-wrap justify-between gap-2">
-    <span>DRIVEAZ CYBER — Komanda Layihəsi (2026)</span>
-    <span>Demo prototip: GPS və sığorta cavabları simulyasiya olunur.</span>
-  </footer>
-
   <script>
     const regions = [
-      { id: "Baku", name: "Bakı", coords: [40.4093, 49.8671], zoom: 12 },
+      { id: "Baku", name: "Bakı", coords: [40.380, 49.855], zoom: 12 },
       { id: "Sumgayit", name: "Sumqayıt", coords: [40.5855, 49.6317], zoom: 12 },
       { id: "Quba", name: "Quba", coords: [41.3611, 48.5134], zoom: 11 },
       { id: "Gabala", name: "Qəbələ", coords: [40.9814, 47.8458], zoom: 11 },
@@ -372,62 +387,65 @@
     ];
 
     const cars = [
-      { id: 1, name: "BYD Seagull", region: "Bakı", spot: "Ağ Şəhər", rate: 0.24, fuel: 92, type: "EV", coords: [40.3806, 49.8920], gpsId: "AZ-GPS-101" },
+      { id: 1, name: "BYD Seagull", region: "Bakı", spot: "28 May", rate: 0.24, fuel: 92, type: "EV", coords: [40.3792, 49.8489], gpsId: "AZ-GPS-101" },
       { id: 2, name: "Toyota Corolla", region: "Bakı", spot: "İçərişəhər", rate: 0.30, fuel: 84, type: "Hybrid", coords: [40.3661, 49.8372], gpsId: "AZ-GPS-102" },
-      { id: 3, name: "Hyundai i20", region: "Sumqayıt", spot: "Bulvar", rate: 0.25, fuel: 79, type: "Petrol", coords: [40.5880, 49.6500], gpsId: "AZ-GPS-204" },
-      { id: 4, name: "BYD Dolphin", region: "Quba", spot: "Mərkəz", rate: 0.27, fuel: 88, type: "EV", coords: [41.3620, 48.5150], gpsId: "AZ-GPS-309" },
-      { id: 5, name: "Kia Sportage", region: "Qəbələ", spot: "Tufandağ", rate: 0.34, fuel: 76, type: "Petrol", coords: [40.9880, 47.8550], gpsId: "AZ-GPS-411" },
-      { id: 6, name: "Hyundai Elantra", region: "Şəki", spot: "Xan Sarayı", rate: 0.29, fuel: 82, type: "Hybrid", coords: [41.1980, 47.1720], gpsId: "AZ-GPS-507" },
-      { id: 7, name: "BYD Qin Plus", region: "Gəncə", spot: "Nizami Park", rate: 0.26, fuel: 90, type: "EV", coords: [40.6840, 46.3650], gpsId: "AZ-GPS-615" },
-      { id: 8, name: "Toyota Prius", region: "Lənkəran", spot: "Sahil", rate: 0.25, fuel: 85, type: "Hybrid", coords: [38.7560, 48.8540], gpsId: "AZ-GPS-722" }
+      { id: 3, name: "BYD Dolphin", region: "Bakı", spot: "Ağ Şəhər", rate: 0.26, fuel: 94, type: "EV", coords: [40.3806, 49.8920], gpsId: "AZ-GPS-103" },
+      { id: 4, name: "Hyundai i20", region: "Bakı", spot: "Gənclik Mall", rate: 0.25, fuel: 78, type: "Petrol", coords: [40.4001, 49.8527], gpsId: "AZ-GPS-104" },
+      { id: 5, name: "Kia Niro", region: "Bakı", spot: "Elmlər", rate: 0.28, fuel: 86, type: "Hybrid", coords: [40.3756, 49.8147], gpsId: "AZ-GPS-105" },
+      { id: 6, name: "Tesla Model 3", region: "Bakı", spot: "Port Baku", rate: 0.42, fuel: 89, type: "EV", coords: [40.3715, 49.8575], gpsId: "AZ-GPS-106" },
+      { id: 7, name: "Hyundai Elantra", region: "Bakı", spot: "Nərimanov", rate: 0.27, fuel: 75, type: "Petrol", coords: [40.4055, 49.8690], gpsId: "AZ-GPS-107" },
+      { id: 8, name: "BYD Qin Plus", region: "Bakı", spot: "Xətai", rate: 0.26, fuel: 91, type: "EV", coords: [40.3845, 49.8730], gpsId: "AZ-GPS-108" },
+      { id: 9, name: "Toyota Prius", region: "Bakı", spot: "Bulvar", rate: 0.25, fuel: 82, type: "Hybrid", coords: [40.3547, 49.8315], gpsId: "AZ-GPS-109" },
+      { id: 10, name: "Changan Lumin", region: "Bakı", spot: "Nizami küç.", rate: 0.22, fuel: 96, type: "EV", coords: [40.3728, 49.8384], gpsId: "AZ-GPS-110" },
+      { id: 11, name: "Kia Sportage", region: "Qəbələ", spot: "Tufandağ", rate: 0.34, fuel: 76, type: "Petrol", coords: [40.9880, 47.8550], gpsId: "AZ-GPS-411" },
+      { id: 12, name: "Hyundai Tucson", region: "Şəki", spot: "Xan Sarayı", rate: 0.31, fuel: 82, type: "Hybrid", coords: [41.1980, 47.1720], gpsId: "AZ-GPS-507" },
+      { id: 13, name: "BYD Song Plus", region: "Gəncə", spot: "Nizami Park", rate: 0.29, fuel: 90, type: "EV", coords: [40.6840, 46.3650], gpsId: "AZ-GPS-615" },
+      { id: 14, name: "Hyundai Accent", region: "Lənkəran", spot: "Sahil", rate: 0.24, fuel: 85, type: "Petrol", coords: [38.7560, 48.8540], gpsId: "AZ-GPS-722" }
     ];
 
     const i18n = {
       az: {
-        topSub: "Future Mobility • Baku & Regions", damageNav: "Zədə / Həll",
-        kicker: "Gələcəyin Şəhər Mobilliyi",
-        heroTitle: 'Bakıdan bölgələrə <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">ağıllı & GPS-li</span> maşın paylaşımı.',
-        heroDesc: "Skuter rahatlığını İçərişəhər, Ağ Şəhər, Bulvar və 8 bölgəyə daşıyan 3D trayektoriyalı, zədə-qorumalı yeni nəsil carsharing prototipi.",
-        visualTitle: "Bakının İkonik Zonaları", visualSub: "Şəkilə kliklə — xəritə həmin zonaya uçsun və marşrutu ora qursun.",
-        mapTitle: "Azərbaycan 3D GPS Trayektoriya Xəritəsi", mapSub: "Bölgə seç, çıxış və hədəfi təyin et, bron zamanı xəttin çəkilməsinə bax.",
+        topSub: "Bakı Mərkəzli Donanma • 8 Bölgə", damageNav: "Zədə / Həll",
+        kicker: "Bakı Mərkəzli Carsharing",
+        heroTitle: 'Bakıda geniş donanma, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">3D GPS trayektoriya</span> və qalxan.',
+        heroDesc: "10-u Bakının müxtəlif küçə və zonalarında olmaqla 14 GPS-li maşın, 3D-ə bənzər xəritə, zədə həlli və 3 dil dəstəyi.",
+        mapTitle: "Azərbaycan 3D GPS Trayektoriya Xəritəsi", mapSub: "Kənarlardakı Bakı küçələrinə və ya bölgələrə basıb xəritəni yönləndir.",
         safetyTitle: "Təhlükəsizlik Yoxlaması", runSafety: "Yoxlamanı Başlat",
         routeCalcTitle: "Marşrut və Tarif Müqayisəsi", lblDist: "Məsafə:", lblTime: "Təxmini vaxt:",
-        fleetTitle: "Bölgələr Üzrə Mövcud Maşınlar", bookBtn: "Bron & 3D baxış", all: "Hamısı",
+        fleetTitle: "Mövcud Maşınlar (Bakı + Bölgələr)", bookBtn: "Bron & 3D baxış", all: "Hamısı",
         needCheck: "Tövsiyə: əvvəl təhlükəsizlik yoxlamasını tamamla.", checkedOk: "Yoxlama keçildi — GPS aktivdir.",
         dmgTitle: "Zədə və Problem Həlli", dmgResolve: "Avtomatik Həll Yarat", confirmBook: "QR Aç & Başlat"
       },
       en: {
-        topSub: "Future Mobility • Baku & Regions", damageNav: "Damage / Fix",
-        kicker: "Future Urban Mobility",
-        heroTitle: 'Smart, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">GPS-tracked</span> carsharing across Azerbaijan.',
-        heroDesc: "Next-gen carsharing bringing scooter simplicity to Icherisheher, White City, Boulevard, and 8 regions with 3D route tracking.",
-        visualTitle: "Iconic Baku Zones", visualSub: "Click any zone to fly the map directly there.",
-        mapTitle: "Azerbaijan 3D GPS Trajectory Map", mapSub: "Pick a region, set origin & destination, and watch the live route draw.",
+        topSub: "Baku Primary Fleet • 8 Regions", damageNav: "Damage / Fix",
+        kicker: "Baku-First Carsharing",
+        heroTitle: 'Dense Baku fleet, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">3D GPS trajectory</span> & shield.',
+        heroDesc: "14 GPS-tracked cars (10 across Baku streets), 3D-styled map, damage resolution, and 3-language UI.",
+        mapTitle: "Azerbaijan 3D GPS Trajectory Map", mapSub: "Tap Baku edge landmarks or regions to fly the map.",
         safetyTitle: "Safety Telemetry Check", runSafety: "Run Safety Check",
         routeCalcTitle: "Route & Tariff Comparator", lblDist: "Distance:", lblTime: "Est. time:",
-        fleetTitle: "Available Regional Fleet", bookBtn: "Book & 3D view", all: "All",
+        fleetTitle: "Available Fleet (Baku + Regions)", bookBtn: "Book & 3D view", all: "All",
         needCheck: "Tip: run the safety check first.", checkedOk: "Safety check passed — GPS active.",
         dmgTitle: "Damage & Resolution Hub", dmgResolve: "Generate Auto-Resolution", confirmBook: "Unlock QR & Start"
       },
       ru: {
-        topSub: "Мобильность Будущего • Баку и Регионы", damageNav: "Урон / Решение",
-        kicker: "Городская Мобильность Будущего",
-        heroTitle: 'Умный <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">GPS-каршеринг</span> по всему Азербайджану.',
-        heroDesc: "Удобство самокатов в Ичеришехер, Белом Городе, на Бульваре и в 8 регионах с 3D-треком и защитой от урона.",
-        visualTitle: "Культовые Зоны Баку", visualSub: "Нажмите на карточку — карта переместится туда.",
-        mapTitle: "3D GPS Карта Траектории", mapSub: "Выберите регион, откуда/куда, и смотрите запись маршрута.",
+        topSub: "Флот в Баку • 8 Регионов", damageNav: "Урон / Решение",
+        kicker: "Каршеринг с акцентом на Баку",
+        heroTitle: 'Большой парк в Баку, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">3D GPS-трек</span> и защита.',
+        heroDesc: "14 авто с GPS (10 по улицам Баку), 3D-карта, авто-решение повреждений и 3 языка.",
+        mapTitle: "3D GPS Карта Траектории", mapSub: "Нажмите на улицы Баку по краям или выберите регион.",
         safetyTitle: "Проверка Безопасности", runSafety: "Запустить проверку",
         routeCalcTitle: "Маршрут и Тарифы", lblDist: "Дистанция:", lblTime: "Время:",
-        fleetTitle: "Автомобили по Регионам", bookBtn: "Бронь и 3D-вид", all: "Все",
+        fleetTitle: "Доступные Авто (Баку + Регионы)", bookBtn: "Бронь и 3D-вид", all: "Все",
         needCheck: "Совет: сначала пройдите проверку безопасности.", checkedOk: "Проверка пройдена — GPS активен.",
         dmgTitle: "Центр Урона и Решений", dmgResolve: "Создать авто-решение", confirmBook: "QR-доступ и Старт"
       }
     };
 
-    let lang = "az", activeRegion = "Hamısı", safetyPassed = false, selectedCar = null;
+    let lang = "az", activeRegion = "Bakı", safetyPassed = false, selectedCar = null;
     let routeLine = null, movingMarker = null, tripTimer = null, gpsLog = [];
 
-    const map = L.map("map").setView([40.38, 49.86], 11);
+    const map = L.map("map").setView([40.380, 49.855], 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(map);
     cars.forEach(c => {
       L.circleMarker(c.coords, { radius: 8, fillColor: "#34d399", color: "#020617", weight: 2, fillOpacity: 0.95 })
@@ -452,10 +470,9 @@
 
     function haversineKm(a, b) {
       const toRad = d => d * Math.PI / 180;
-      const R = 6371;
       const dLat = toRad(b[0] - a[0]), dLng = toRad(b[1] - a[1]);
       const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2;
-      return 2 * R * Math.asin(Math.sqrt(h)) * 1.25;
+      return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25;
     }
 
     function updateEstimate() {
@@ -481,8 +498,6 @@
       document.getElementById("kicker").textContent = t.kicker;
       document.getElementById("heroTitle").innerHTML = t.heroTitle;
       document.getElementById("heroDesc").textContent = t.heroDesc;
-      document.getElementById("visualTitle").textContent = t.visualTitle;
-      document.getElementById("visualSub").textContent = t.visualSub;
       document.getElementById("mapTitle").textContent = t.mapTitle;
       document.getElementById("mapSub").textContent = t.mapSub;
       document.getElementById("safetyTitle").textContent = t.safetyTitle;
@@ -533,21 +548,19 @@
         <div class="glass rounded-2xl p-5 flex flex-col justify-between neon-border transition">
           <div>
             <div class="flex items-center justify-between text-[11px] font-mono">
-              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">${c.region}</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">${c.spot}</span>
               <span class="text-cyan-300">${c.type} • ${c.fuel}%</span>
             </div>
             <h3 class="font-bold text-lg mt-3">${c.name}</h3>
-            <p class="text-xs text-slate-400">${c.spot} • ${c.gpsId}</p>
+            <p class="text-xs text-slate-400">${c.region} • ${c.gpsId}</p>
             <p class="text-sm font-mono font-bold text-white mt-2">${c.rate.toFixed(2)} ₼ / dəq</p>
           </div>
-          <button data-car="${c.id}" class="book-btn mt-4 w-full py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-emerald-400 hover:text-slate-950 text-xs font-bold transition">
-            ${t.bookBtn}
-          </button>
+          <button data-car="${c.id}" class="book-btn mt-4 w-full py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-emerald-400 hover:text-slate-950 text-xs font-bold transition">${t.bookBtn}</button>
         </div>
       `).join("");
       document.querySelectorAll(".book-btn").forEach(btn => btn.onclick = () => {
         selectedCar = cars.find(c => c.id === Number(btn.dataset.car));
-        document.getElementById("bookCarInfo").textContent = `${selectedCar.name} • ${selectedCar.region} (${selectedCar.gpsId})`;
+        document.getElementById("bookCarInfo").textContent = `${selectedCar.name} • ${selectedCar.spot} (${selectedCar.gpsId})`;
         document.getElementById("bookWarning").textContent = safetyPassed ? i18n[lang].checkedOk : i18n[lang].needCheck;
         document.getElementById("bookModal").classList.remove("hidden");
       });
