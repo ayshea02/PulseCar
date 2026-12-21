@@ -9,25 +9,22 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     body {
-      background-color: #020617;
+      background-color: #05070c;
       color: #f8fafc;
       background-image:
-        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.16), transparent 40%),
-        radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.16), transparent 42%),
-        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 18%, rgba(34, 211, 238, 0.10), transparent 42%);
       overflow-x: hidden;
     }
     .glass {
-      background: rgba(8, 15, 32, 0.82);
+      background: rgba(10, 15, 26, 0.84);
       backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
     }
     .neon-border:hover {
-      border-color: rgba(34, 211, 238, 0.72);
-      box-shadow: 0 0 26px rgba(34, 211, 238, 0.18);
+      border-color: rgba(16, 185, 129, 0.65);
+      box-shadow: 0 0 26px rgba(16, 185, 129, 0.16);
     }
     .photo-btn {
       position: relative;
@@ -42,27 +39,47 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgba(2, 6, 23, 0.9) 0%, rgba(2, 6, 23, 0.45) 65%, rgba(2, 6, 23, 0.18) 100%);
+      background: linear-gradient(90deg, rgba(5, 7, 12, 0.92) 0%, rgba(5, 7, 12, 0.45) 65%, rgba(5, 7, 12, 0.18) 100%);
     }
     .photo-btn > * { position: relative; z-index: 2; }
-    .photo-btn:hover { transform: translateY(-2px); border-color: #22d3ee; }
-    .photo-btn.active { border-color: #34d399; box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.45); }
+    .photo-btn:hover { transform: translateY(-2px); border-color: #10b981; }
+    .photo-btn.active { border-color: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45); }
+
+    .hero-frame {
+      background:
+        radial-gradient(circle at 72% 48%, rgba(16, 185, 129, 0.22), transparent 44%),
+        linear-gradient(125deg, #070a10 0%, #0b111b 55%, #06090f 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .hero-city-strip {
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-city-strip::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(5, 7, 12, 0.88), rgba(5, 7, 12, 0.25));
+    }
+    .hero-city-strip > * { position: relative; z-index: 2; }
 
     .map-stage { perspective: 1250px; }
     .map-3d {
       transform: rotateX(20deg) scale(1.02);
       transform-origin: center bottom;
       transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 32px 75px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(34, 211, 238, 0.35);
+      box-shadow: 0 32px 75px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(16, 185, 129, 0.28);
     }
     .map-flat { transform: rotateX(0deg) scale(1); transition: transform 0.5s ease; }
     .leaflet-popup-content-wrapper {
-      background: #020617;
+      background: #05070c;
       color: #f8fafc;
-      border: 1px solid #22d3ee;
+      border: 1px solid #10b981;
       border-radius: 12px;
     }
-    .leaflet-popup-tip { background: #020617; }
+    .leaflet-popup-tip { background: #05070c; }
 
     .edge-rail {
       position: fixed;
@@ -85,26 +102,26 @@
       flex: 1;
       border-radius: 16px;
       overflow: hidden;
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      background: #061024;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      background: #090f19;
       cursor: pointer;
       transition: transform 0.25s ease, border-color 0.25s ease;
     }
-    .edge-tile:hover { transform: scale(1.03); border-color: #34d399; }
+    .edge-tile:hover { transform: scale(1.03); border-color: #10b981; }
     .edge-tile img { width: 100%; height: 100%; object-fit: cover; opacity: 0.78; }
     .edge-label {
       position: absolute;
       inset: auto 0 0 0;
       padding: 6px;
-      background: linear-gradient(to top, rgba(2, 6, 23, 0.96), transparent);
+      background: linear-gradient(to top, rgba(5, 7, 12, 0.96), transparent);
       font-size: 10px;
       font-weight: 700;
       text-align: center;
       color: #e2e8f0;
     }
     .unlocked-glow {
-      box-shadow: 0 0 32px rgba(52, 211, 153, 0.45), inset 0 0 24px rgba(34, 211, 238, 0.2);
-      border-color: #34d399 !important;
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.45), inset 0 0 24px rgba(16, 185, 129, 0.2);
+      border-color: #10b981 !important;
     }
   </style>
 </head>
@@ -142,13 +159,16 @@
 
   <header class="sticky top-0 z-40 glass border-x-0 border-t-0">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-indigo-500 text-slate-950 font-black flex items-center justify-center text-sm">DA</div>
-        <div>
-          <div class="font-black text-lg leading-none tracking-tight">DRIVE<span class="text-cyan-400">ATLAS</span></div>
-          <div id="topSub" class="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-300/90 mt-1">140 GPS Fleet • Normal Map</div>
-        </div>
+      <div class="flex items-center gap-2.5">
+        <svg viewBox="0 0 28 24" class="w-7 h-6 text-emerald-400 fill-current"><polygon points="14,1 27,23 19,23 14,13 9,23 1,23"/></svg>
+        <div class="font-black text-lg leading-none tracking-tight">Drive<span class="text-emerald-400">Atlas</span></div>
       </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs text-slate-300">
+        <a href="#mapSection" class="hover:text-white transition">Explore</a>
+        <a href="#fleetSection" class="hover:text-white transition">The fleet</a>
+        <a href="#safetyBox" class="hover:text-white transition">How it works</a>
+      </nav>
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex rounded-xl bg-slate-900/90 border border-slate-700 p-0.5 text-xs font-bold">
@@ -156,37 +176,100 @@
           <button data-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white">EN</button>
           <button data-lang="ru" class="lang-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white">RU</button>
         </div>
-        <button id="openDamageBtn" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:bg-amber-500/25 transition">
-          🛡️ <span id="damageNav">Zədə / Həll</span>
+        <button id="openDamageBtn" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-900 text-slate-100 border border-slate-700 hover:border-emerald-400/60 transition">
+          <span id="damageNav">Damage / Shield</span>
         </button>
       </div>
     </div>
   </header>
 
   <div class="main-shell">
-    <!-- Hero Section -->
+    <!-- Creative Editorial Hero (inspired by reference screenshot) -->
     <section class="max-w-7xl mx-auto px-4 pt-6 pb-2">
-      <div class="glass rounded-3xl p-7 sm:p-10 relative overflow-hidden border-cyan-400/30">
-        <div class="max-w-3xl space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-mono">
-            <span>● BAKU & REGIONS</span>
-            <span>•</span>
-            <span>140 VEHICLES</span>
+      <div class="hero-frame rounded-3xl overflow-hidden">
+        <div class="grid lg:grid-cols-12 items-center gap-6 p-7 sm:p-10">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-emerald-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Azerbaijan • Mobility Network</span>
+            </div>
+            <h1 id="heroTitle" class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.03]">
+              Your city.<br>
+              <span class="text-emerald-400">Your next move.</span>
+            </h1>
+            <p id="heroSubtitle" class="text-sm sm:text-base text-slate-300 max-w-md leading-relaxed">
+              From the streets of Baku to the roads beyond. Find your car, unlock your freedom, and drive a little differently.
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-4">
+              <a href="#fleetSection" id="heroCta" class="px-5 py-3 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm hover:bg-emerald-300 transition inline-flex items-center gap-2">
+                <span>Find your drive</span>
+                <span>↗</span>
+              </a>
+              <span class="text-xs text-slate-400">A smarter way to move</span>
+            </div>
           </div>
-          <h1 id="heroTitle" class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-            Şəhərin və bölgələrin ən çevik <span class="text-cyan-400">avtomobil paylaşımı</span>
-          </h1>
-          <p id="heroSubtitle" class="text-sm sm:text-base text-slate-300 max-w-2xl">
-            Gündəlik BYD, Toyota Camry, Hyundai və Changan modellərindən Range Rover, Porsche və Lamborghini superkarlarına qədər — bir toxunuşla seç, müddəti özün ayarla, yola çıx.
-          </p>
-          <div class="pt-2 flex flex-wrap items-center gap-3">
-            <a href="#fleetSection" id="heroCta" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-sm shadow-lg hover:brightness-110 transition">
-              Donanmanı Kəşf Et
-            </a>
-            <a href="#mapSection" class="px-5 py-3 rounded-2xl border border-slate-700 bg-slate-900/70 text-slate-200 font-bold text-sm hover:border-cyan-400 transition">
-              Xəritəyə Bax
-            </a>
+
+          <div class="lg:col-span-7 relative">
+            <div class="rounded-2xl border border-emerald-400/20 bg-black/50 p-4 sm:p-6 relative overflow-hidden">
+              <div class="hidden sm:flex flex-col justify-between text-[10px] font-mono text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 space-y-8 tracking-widest" style="writing-mode:vertical-rl;">
+                <span>40.4093° N</span>
+                <span>49.8671° E</span>
+              </div>
+              <svg viewBox="0 0 640 250" class="w-full h-48 sm:h-60 drop-shadow-[0_24px_30px_rgba(16,185,129,0.22)]">
+                <defs>
+                  <linearGradient id="carBody" x1="0" y1="0" x2="1" y2="0.4">
+                    <stop offset="0%" stop-color="#475569"/>
+                    <stop offset="45%" stop-color="#cbd5e1"/>
+                    <stop offset="78%" stop-color="#94a3b8"/>
+                    <stop offset="100%" stop-color="#334155"/>
+                  </linearGradient>
+                  <linearGradient id="glassRoof" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0f172a"/>
+                    <stop offset="100%" stop-color="#1e293b"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="330" cy="222" rx="255" ry="16" fill="rgba(16,185,129,0.18)"/>
+                <path d="M52 178 Q84 138 168 112 Q245 64 358 66 Q456 68 538 124 L602 150 L594 188 L56 188 Z" fill="url(#carBody)" stroke="#e2e8f0" stroke-width="1.5"/>
+                <path d="M188 114 Q256 76 354 78 Q422 80 486 122 L205 124 Z" fill="url(#glassRoof)" stroke="#94a3b8" stroke-width="1.2"/>
+                <path d="M532 132 L600 148 L576 160 L526 146 Z" fill="#ecfdf5" opacity="0.9"/>
+                <g transform="translate(174,178)">
+                  <circle r="43" fill="#090d16" stroke="#cbd5e1" stroke-width="4"/>
+                  <circle r="27" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+                  <path d="M0-24 L0 24 M-24 0 L24 0 M-17-17 L17 17 M-17 17 L17-17" stroke="#e2e8f0" stroke-width="3"/>
+                </g>
+                <g transform="translate(496,178)">
+                  <circle r="43" fill="#090d16" stroke="#cbd5e1" stroke-width="4"/>
+                  <circle r="27" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+                  <path d="M0-24 L0 24 M-24 0 L24 0 M-17-17 L17 17 M-17 17 L17-17" stroke="#e2e8f0" stroke-width="3"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- City mini-frames inside hero -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3">
+              <button onclick="focusZone('Bakı', [40.3661, 49.8372], 15)" class="hero-city-strip rounded-xl h-14 px-3 flex items-end border border-slate-700/80 hover:border-emerald-400 text-left" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Maiden_Tower_Baku_2018.jpg/640px-Maiden_Tower_Baku_2018.jpg')">
+                <div><div class="text-xs font-bold">İçərişəhər</div><div class="text-[9px] font-mono text-emerald-300">OLD CITY</div></div>
+              </button>
+              <button onclick="focusZone('Bakı', [40.3806, 49.8920], 15)" class="hero-city-strip rounded-xl h-14 px-3 flex items-end border border-slate-700/80 hover:border-emerald-400 text-left" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Baku_White_City_office_building.jpg/640px-Baku_White_City_office_building.jpg')">
+                <div><div class="text-xs font-bold">Ağ Şəhər</div><div class="text-[9px] font-mono text-emerald-300">EV DISTRICT</div></div>
+              </button>
+              <button onclick="focusZone('Bakı', [40.3792, 49.8489], 15)" class="hero-city-strip rounded-xl h-14 px-3 flex items-end border border-slate-700/80 hover:border-emerald-400 text-left" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Nizami_Street%2C_Baku.jpg/640px-Nizami_Street%2C_Baku.jpg')">
+                <div><div class="text-xs font-bold">28 May</div><div class="text-[9px] font-mono text-emerald-300">CITY HUB</div></div>
+              </button>
+              <button onclick="focusZone('Bakı', [40.3547, 49.8315], 15)" class="hero-city-strip rounded-xl h-14 px-3 flex items-end border border-slate-700/80 hover:border-emerald-400 text-left" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Baku_Boulevard_at_night.jpg/640px-Baku_Boulevard_at_night.jpg')">
+                <div><div class="text-xs font-bold">Bulvar</div><div class="text-[9px] font-mono text-emerald-300">CASPIAN</div></div>
+              </button>
+            </div>
           </div>
+        </div>
+
+        <div class="border-t border-slate-800/90 px-7 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+          <div class="flex flex-wrap items-center gap-6">
+            <span><b class="text-white text-sm">140</b> <span class="text-slate-400">cars online</span></span>
+            <span><b class="text-white text-sm">08</b> <span class="text-slate-400">regions connected</span></span>
+            <span><b class="text-emerald-400 text-sm">EV</b> <span class="text-slate-400">electric & luxury fleet</span></span>
+          </div>
+          <div class="text-emerald-400">● NETWORK LIVE &nbsp;/&nbsp; AZ-001</div>
         </div>
       </div>
     </section>
@@ -216,9 +299,9 @@
 
     <section class="max-w-7xl mx-auto px-4 pt-5 pb-2">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-        <h2 class="text-sm font-mono uppercase tracking-widest text-cyan-300">Bakı Zonaları (Şəkilli Düymələr)</h2>
+        <h2 class="text-sm font-mono uppercase tracking-widest text-emerald-300">Bakı Zonaları (Şəkilli Düymələr)</h2>
         <div class="flex flex-wrap gap-1.5 text-xs font-mono">
-          <button data-cat="all" class="cat-btn px-3 py-1 rounded-lg bg-cyan-400 text-slate-950 font-bold">140 Hamısı</button>
+          <button data-cat="all" class="cat-btn px-3 py-1 rounded-lg bg-emerald-400 text-slate-950 font-bold">140 Hamısı</button>
           <button data-cat="luxury" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-amber-400/40 text-amber-300">Lüks & Super</button>
           <button data-cat="standard" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-slate-600 text-slate-200">Gündəlik</button>
           <button data-cat="EV" class="cat-btn px-3 py-1 rounded-lg bg-slate-900 border border-emerald-400/40 text-emerald-300">EV</button>
@@ -241,20 +324,20 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <select id="fromRegion" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-semibold"></select>
-            <span class="font-black text-cyan-400">→</span>
+            <span class="font-black text-emerald-400">→</span>
             <select id="toRegion" class="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-semibold"></select>
-            <button id="toggle3dBtn" class="rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-cyan-300 px-3 py-1.5 font-bold">3D: ON</button>
+            <button id="toggle3dBtn" class="rounded-xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-300 px-3 py-1.5 font-bold">3D: ON</button>
           </div>
         </div>
 
         <div class="map-stage rounded-2xl overflow-hidden">
-          <div id="mapWrap" class="map-3d rounded-2xl border border-cyan-500/35 overflow-hidden">
+          <div id="mapWrap" class="map-3d rounded-2xl border border-emerald-500/35 overflow-hidden">
             <div id="map" class="w-full h-[390px] z-10"></div>
           </div>
         </div>
       </div>
 
-      <div class="lg:col-span-4 space-y-4">
+      <div id="safetyBox" class="lg:col-span-4 space-y-4">
         <div class="glass rounded-3xl p-5">
           <div class="flex items-center justify-between">
             <h2 class="font-bold text-base">Təhlükəsizlik Yoxlaması</h2>
@@ -266,13 +349,13 @@
             <div class="flex justify-between border-b border-slate-800 pb-1.5"><span class="text-slate-400">CASCO SHIELD</span><span id="stIns">•••</span></div>
             <div class="flex justify-between"><span class="text-slate-400">DRIVER ID</span><span id="stId">•••</span></div>
           </div>
-          <button id="runSafetyBtn" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider">
+          <button id="runSafetyBtn" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wider">
             Yoxlamanı Başlat
           </button>
         </div>
 
         <div class="glass rounded-3xl p-5 text-xs space-y-2.5">
-          <div class="font-bold uppercase tracking-wider text-cyan-300">Marşrut və Tarif</div>
+          <div class="font-bold uppercase tracking-wider text-emerald-300">Marşrut və Tarif</div>
           <div class="flex justify-between"><span class="text-slate-400">Məsafə:</span><span id="estDist" class="font-mono font-bold">—</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Təxmini vaxt:</span><span id="estTime" class="font-mono font-bold">—</span></div>
           <div class="grid grid-cols-3 gap-2 pt-2">
@@ -289,7 +372,7 @@
         <h2 class="text-2xl font-bold tracking-tight">GPS-li Donanma</h2>
         <div class="flex items-center gap-2">
           <span id="fleetCount" class="text-xs font-mono bg-slate-800 border border-slate-700 text-emerald-300 px-3 py-1 rounded-full"></span>
-          <button id="toggleAllCarsBtn" class="text-xs font-mono px-3 py-1 rounded-full border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/10">Hamısını göstər</button>
+          <button id="toggleAllCarsBtn" class="text-xs font-mono px-3 py-1 rounded-full border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10">Hamısını göstər</button>
         </div>
       </div>
       <div id="carsGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
@@ -306,13 +389,13 @@
         <button id="cancelBookBtn" class="text-slate-400 hover:text-white font-black text-lg px-2">✕</button>
       </div>
 
-      <div id="car3dStage" class="relative rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-900 via-slate-950 to-cyan-950/50 p-4 overflow-hidden select-none transition-all duration-300" style="perspective: 900px;">
+      <div id="car3dStage" class="relative rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/50 p-4 overflow-hidden select-none transition-all duration-300" style="perspective: 900px;">
         <div id="car3dCard" class="relative transition-transform duration-150 ease-out" style="transform-style: preserve-3d;">
           <div id="carLights" class="pointer-events-none absolute -inset-2 opacity-0 transition-opacity duration-300 bg-emerald-400/20 blur-xl"></div>
-          <div id="brandBadge" class="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-slate-700 text-cyan-300 mb-2"></div>
+          <div id="brandBadge" class="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-slate-700 text-emerald-300 mb-2"></div>
           <svg id="brandSvg" viewBox="0 0 420 150" class="w-full h-28 drop-shadow-[0_18px_20px_rgba(0,0,0,0.75)]"></svg>
-          <button type="button" onclick="showSpot('GPS: 99.6% lock • Geofence OK')" class="absolute left-[25%] top-[44%] w-4 h-4 rounded-full bg-cyan-400 ring-4 ring-cyan-400/30"></button>
-          <button type="button" onclick="showSpot('Pre-check: Zero new damage')" class="absolute left-[78%] top-[66%] w-4 h-4 rounded-full bg-emerald-400 ring-4 ring-emerald-400/30"></button>
+          <button type="button" onclick="showSpot('GPS: 99.6% lock • Geofence OK')" class="absolute left-[25%] top-[44%] w-4 h-4 rounded-full bg-emerald-400 ring-4 ring-emerald-400/30"></button>
+          <button type="button" onclick="showSpot('Pre-check: Zero new damage')" class="absolute left-[78%] top-[66%] w-4 h-4 rounded-full bg-cyan-400 ring-4 ring-cyan-400/30"></button>
         </div>
         <div class="mt-2 flex items-center justify-between gap-2 text-[11px]">
           <span id="spotInfo" class="text-slate-300 truncate">Siçanı əy • Locked / Unlocked yoxla</span>
@@ -323,22 +406,21 @@
         </div>
       </div>
 
-      <!-- Müddət seçimi və uyğun qiymət -->
       <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 space-y-2.5">
         <div class="flex items-center justify-between text-xs">
-          <span class="font-bold text-cyan-300">İstifadə müddətini seç</span>
+          <span class="font-bold text-emerald-300">İstifadə müddətini seç</span>
           <span id="calculatedPrice" class="font-mono font-black text-base text-emerald-300">0 ₼</span>
         </div>
         <div class="grid grid-cols-5 gap-1.5 text-xs font-mono">
-          <button type="button" data-preset="1h" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-400">1s</button>
-          <button type="button" data-preset="3h" class="dur-preset py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold">3s</button>
-          <button type="button" data-preset="6h" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-400">6s</button>
-          <button type="button" data-preset="1d" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-400">1g</button>
-          <button type="button" data-preset="3d" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-cyan-400">3g</button>
+          <button type="button" data-preset="1h" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-emerald-400">1s</button>
+          <button type="button" data-preset="3h" class="dur-preset py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-bold">3s</button>
+          <button type="button" data-preset="6h" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-emerald-400">6s</button>
+          <button type="button" data-preset="1d" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-emerald-400">1g</button>
+          <button type="button" data-preset="3d" class="dur-preset py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-emerald-400">3g</button>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs">
           <label class="space-y-1">
-            <span class="text-slate-400">Saat (0–23)</span>
+            <span class="text-slate-400">Saat (0–72)</span>
             <input id="customHours" type="number" min="0" max="72" value="3" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono">
           </label>
           <label class="space-y-1">
@@ -352,7 +434,7 @@
       <input id="driverName" type="text" placeholder="Ad və Soyad" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm">
       <div class="flex gap-2">
         <button id="cancelBookBtn2" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-sm font-bold">Ləğv et</button>
-        <button id="confirmBookBtn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 text-sm font-bold">QR Aç & Trayektoriya</button>
+        <button id="confirmBookBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-sm font-bold">QR Aç & Trayektoriya</button>
       </div>
     </div>
   </div>
@@ -397,7 +479,7 @@
         wave: `<path d="M0 84 Q100 58 200 84 T400 84 L400 120 L0 120 Z" fill="${c2}" opacity="0.8"/>`,
         skyline: `<rect x="40" y="55" width="38" height="65" fill="${c2}" opacity="0.75"/><rect x="92" y="30" width="44" height="90" fill="#34d399" opacity="0.65"/><rect x="255" y="22" width="48" height="98" fill="#22d3ee" opacity="0.6"/>`
       };
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs><rect width="400" height="120" fill="url(#g)"/>${shapes[motif] || shapes.skyline}</svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="#05070c"/></linearGradient></defs><rect width="400" height="120" fill="url(#g)"/>${shapes[motif] || shapes.skyline}</svg>`;
       return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
     }
 
@@ -421,7 +503,6 @@
 
     const bakuSpots = ["28 May", "İçərişəhər", "Ağ Şəhər", "Gənclik", "Elmlər", "Port Baku", "Nərimanov", "Xətai", "Bulvar", "Nizami küç."];
     const catalog = [
-      // Gündəlik & SUV
       { brand: "BYD", model: "Seal U EV", tier: "standard", type: "EV", rate: 0.34, stroke: "#34d399" },
       { brand: "BYD", model: "Seagull", tier: "standard", type: "EV", rate: 0.24, stroke: "#2dd4bf" },
       { brand: "Toyota", model: "Camry Hybrid", tier: "standard", type: "Hybrid", rate: 0.38, stroke: "#94a3b8" },
@@ -430,7 +511,6 @@
       { brand: "Changan", model: "Qiyuan Q05", tier: "standard", type: "EV", rate: 0.32, stroke: "#4ade80" },
       { brand: "Range Rover", model: "Autobiography", tier: "luxury", type: "Hybrid", rate: 1.48, stroke: "#a7f3d0" },
       { brand: "Range Rover", model: "Sport SVR", tier: "luxury", type: "Petrol", rate: 1.38, stroke: "#6ee7b7" },
-      // Lüks & Superkarlar
       { brand: "Lamborghini", model: "Revuelto", tier: "luxury", type: "Hybrid", rate: 1.85, stroke: "#facc15" },
       { brand: "Lamborghini", model: "Huracán STO", tier: "luxury", type: "Petrol", rate: 1.95, stroke: "#fde047" },
       { brand: "Lamborghini", model: "Urus Performante", tier: "luxury", type: "Petrol", rate: 1.55, stroke: "#fbbf24" },
@@ -491,15 +571,14 @@
     }
 
     const i18n = {
-      az: { topSub: "140 GPS Donanma • Normal Xəritə", damageNav: "Zədə / Həll", all: "Hamısı", bookBtn: "Bron & 3D Qaraj", needCheck: "Tövsiyə: əvvəl yoxlamanı et.", checkedOk: "Yoxlama keçildi — GPS aktivdir." },
-      en: { topSub: "140 GPS Fleet • Normal Map", damageNav: "Damage / Fix", all: "All", bookBtn: "Book & 3D Garage", needCheck: "Tip: run safety check first.", checkedOk: "Safety check passed." },
-      ru: { topSub: "140 Авто с GPS • Обычная карта", damageNav: "Урон / Решение", all: "Все", bookBtn: "Бронь и 3D-гараж", needCheck: "Совет: пройдите проверку.", checkedOk: "Проверка пройдена." }
+      az: { damageNav: "Zədə / Həll", all: "Hamısı", bookBtn: "Bron & 3D Qaraj", needCheck: "Tövsiyə: əvvəl yoxlamanı et.", checkedOk: "Yoxlama keçildi — GPS aktivdir." },
+      en: { damageNav: "Damage / Shield", all: "All", bookBtn: "Book & 3D Garage", needCheck: "Tip: run safety check first.", checkedOk: "Safety check passed." },
+      ru: { damageNav: "Урон / Щит", all: "Все", bookBtn: "Бронь и 3D-гараж", needCheck: "Совет: пройдите проверку.", checkedOk: "Проверка пройдена." }
     };
 
     let lang = "az", activeRegion = "Bakı", activeLandmark = "İçərişəhər", activeCat = "all", showAllCars = false;
     let safetyPassed = false, selectedCar = null, routeLine = null, movingMarker = null, tripTimer = null, gpsLog = [];
 
-    // Əvvəlki normal OpenStreetMap xəritəsi
     const map = L.map("map").setView([40.375, 49.855], 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: "&copy; OpenStreetMap"
@@ -570,7 +649,7 @@
         if (p === "6h") { hInput.value = 6; dInput.value = 0; }
         if (p === "1d") { hInput.value = 0; dInput.value = 1; }
         if (p === "3d") { hInput.value = 0; dInput.value = 3; }
-        document.querySelectorAll(".dur-preset").forEach(b => b.className = `dur-preset py-1.5 rounded-lg text-xs font-mono ${b === btn ? "bg-cyan-400 text-slate-950 font-bold" : "bg-slate-800 border border-slate-700 hover:border-cyan-400"}`);
+        document.querySelectorAll(".dur-preset").forEach(b => b.className = `dur-preset py-1.5 rounded-lg text-xs font-mono ${b === btn ? "bg-emerald-400 text-slate-950 font-bold" : "bg-slate-800 border border-slate-700 hover:border-emerald-400"}`);
         calcCustomPrice();
       };
     });
@@ -580,7 +659,7 @@
       el.innerHTML = landmarks.map(l => `
         <button data-lm="${l.name}" class="photo-btn h-16 px-3.5 flex items-center justify-between text-left ${activeLandmark === l.name ? "active" : ""}" style="background-image:${l.art}">
           <div><div class="font-bold text-sm text-white">${l.name}</div><div class="text-[10px] font-mono text-emerald-300">${l.sub}</div></div>
-          <span class="text-xs font-mono text-cyan-300">↗</span>
+          <span class="text-xs font-mono text-emerald-300">↗</span>
         </button>
       `).join("");
       el.querySelectorAll(".photo-btn").forEach(btn => btn.onclick = () => {
@@ -597,7 +676,7 @@
       const el = document.getElementById("regionButtons");
       el.innerHTML = items.map(r => `
         <button data-reg="${r.name}" class="photo-btn h-12 px-3 flex items-center justify-between text-xs font-bold ${activeRegion === r.name ? "active" : ""}" style="background-image:${r.art}">
-          <span>${r.name}</span><span class="text-[10px] font-mono text-cyan-300">GPS</span>
+          <span>${r.name}</span><span class="text-[10px] font-mono text-emerald-300">GPS</span>
         </button>
       `).join("");
       el.querySelectorAll(".photo-btn").forEach(btn => btn.onclick = () => {
@@ -609,7 +688,7 @@
 
     document.querySelectorAll(".cat-btn").forEach(btn => btn.onclick = () => {
       activeCat = btn.dataset.cat;
-      document.querySelectorAll(".cat-btn").forEach(b => b.className = `cat-btn px-3 py-1 rounded-lg text-xs font-mono ${b === btn ? "bg-cyan-400 text-slate-950 font-bold" : "bg-slate-900 border border-slate-700 text-slate-200"}`);
+      document.querySelectorAll(".cat-btn").forEach(b => b.className = `cat-btn px-3 py-1 rounded-lg text-xs font-mono ${b === btn ? "bg-emerald-400 text-slate-950 font-bold" : "bg-slate-900 border border-slate-700 text-slate-200"}`);
       renderCars();
     });
 
@@ -640,7 +719,7 @@
             <p class="text-xs text-slate-400">${c.region} • ${c.gpsId}</p>
             <p class="text-sm font-mono font-bold text-white mt-2">${c.rate.toFixed(2)} ₼ / dəq</p>
           </div>
-          <button data-car="${c.id}" class="book-btn mt-4 w-full py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-cyan-400 hover:text-slate-950 text-xs font-bold transition">${t.bookBtn}</button>
+          <button data-car="${c.id}" class="book-btn mt-4 w-full py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-emerald-400 hover:text-slate-950 text-xs font-bold transition">${t.bookBtn}</button>
         </div>
       `).join("");
 
@@ -664,7 +743,6 @@
     function applyLang() {
       const t = i18n[lang];
       document.documentElement.lang = lang;
-      document.getElementById("topSub").textContent = t.topSub;
       document.getElementById("damageNav").textContent = t.damageNav;
       document.querySelectorAll(".lang-btn").forEach(btn => {
         const active = btn.dataset.lang === lang;
@@ -677,7 +755,7 @@
     let is3d = true;
     document.getElementById("toggle3dBtn").onclick = (e) => {
       is3d = !is3d;
-      document.getElementById("mapWrap").className = `${is3d ? "map-3d" : "map-flat"} rounded-2xl border border-cyan-500/35 overflow-hidden`;
+      document.getElementById("mapWrap").className = `${is3d ? "map-3d" : "map-flat"} rounded-2xl border border-emerald-500/35 overflow-hidden`;
       e.target.textContent = `3D: ${is3d ? "ON" : "OFF"}`;
       setTimeout(() => map.invalidateSize(), 350);
     };
