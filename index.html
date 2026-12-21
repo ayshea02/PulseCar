@@ -3,186 +3,271 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DriveAZ — Dəqiqəlik Maşın İcarəsi</title>
+  <title>DriveAZ — Bakıda Ağıllı Carsharing</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet Xəritə CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    .glass { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .glow { background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 60%); }
+    .leaflet-popup-content-wrapper { background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; }
+    .leaflet-popup-tip { background: #0f172a; }
+    /* Xəritəni dark mode etmək üçün */
+    .dark-map .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans glow">
 
   <!-- Navbar -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-black flex items-center justify-center">D</span>
-        <span class="font-bold text-lg tracking-tight">Drive<span class="text-emerald-400">AZ</span></span>
+  <header class="glass sticky top-0 z-30 border-x-0 border-t-0">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950 font-black flex items-center justify-center shadow-lg shadow-emerald-500/20">D</span>
+        <div>
+          <span class="font-bold text-lg tracking-tight">Drive<span class="text-emerald-400">AZ</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">Live Demo</span>
+        </div>
       </div>
-      <a href="#cars" class="text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-1.5 rounded-lg transition">
-        Maşın Tap
-      </a>
+      <div class="flex items-center gap-3">
+        <a href="#map-section" class="text-xs sm:text-sm text-slate-300 hover:text-white transition">Xəritə</a>
+        <a href="#cars" class="text-xs sm:text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-xl transition shadow-lg shadow-emerald-500/20">
+          Maşın Tap
+        </a>
+      </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="max-w-5xl mx-auto px-4 py-12 text-center">
-    <span class="inline-block text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-4">
-      Bakıda İlk Carsharing Prototipi
-    </span>
-    <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">
-      Skuter kimi rahat, <span class="text-emerald-400">maşın kimi sərbəst.</span>
+  <!-- Aktiv Bron Taymeri (gizli, bron ediləndə çıxır) -->
+  <div id="activeBanner" class="hidden max-w-6xl mx-auto px-4 pt-4">
+    <div class="rounded-2xl bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border border-emerald-400/40 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">Aktiv Rezervasiya</p>
+        <p id="activeCarText" class="font-bold text-base"></p>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <span class="text-[11px] text-slate-300 block">Qalan vaxt</span>
+          <span id="countdown" class="font-mono text-2xl font-black text-emerald-300">15:00</span>
+        </div>
+        <button onclick="cancelBooking()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 hover:bg-red-500/20 hover:border-red-400/50 transition">Ləğv et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-4 py-12 text-center">
+    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight">
+      Skuter kimi <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">asandır.</span><br />
+      Maşın kimi komfortludur.
     </h1>
     <p class="text-slate-400 max-w-2xl mx-auto mt-4 text-sm sm:text-base">
-      Tətbiqdən yaxındakı maşını tap, telefonla qapını aç və yalnız sürdüyün dəqiqə qədər ödə. Parkinq və yanacaq xərci bizdən!
+      Bakının istənilən nöqtəsində yaxın maşını xəritədən tap, 1 kliklə bron et və yalnız sürdüyün dəqiqə qədər ödə.
     </p>
 
-    <!-- Necə işləyir? -->
-    <div class="grid sm:grid-cols-3 gap-4 mt-10 text-left">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <span class="text-emerald-400 font-bold text-sm">01 / Tap</span>
-        <p class="text-sm text-slate-300 mt-1">Xəritədə sənə ən yaxın boş maşını seç.</p>
+    <!-- Statistika -->
+    <div class="grid grid-cols-3 max-w-xl mx-auto gap-3 mt-8">
+      <div class="glass rounded-2xl p-3">
+        <div class="text-xl sm:text-2xl font-black text-emerald-400">0.22₼</div>
+        <div class="text-[11px] text-slate-400">dəqiqəsi başlayan</div>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <span class="text-emerald-400 font-bold text-sm">02 / Aç</span>
-        <p class="text-sm text-slate-300 mt-1">Tətbiqdən 1 kliklə bron et və qapını aç.</p>
+      <div class="glass rounded-2xl p-3">
+        <div class="text-xl sm:text-2xl font-black text-cyan-400">15 dəq</div>
+        <div class="text-[11px] text-slate-400">pulsuz gözləmə</div>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <span class="text-emerald-400 font-bold text-sm">03 / Sür & Saxla</span>
-        <p class="text-sm text-slate-300 mt-1">Bitirdikdə icazəli zona içində park et.</p>
+      <div class="glass rounded-2xl p-3">
+        <div class="text-xl sm:text-2xl font-black text-white">24/7</div>
+        <div class="text-[11px] text-slate-400">açıq ərazilər</div>
       </div>
     </div>
   </section>
 
-  <!-- Mövcud Maşınlar -->
-  <section id="cars" class="max-w-5xl mx-auto px-4 py-6">
+  <!-- İnteraktiv Bakı Xəritəsi -->
+  <section id="map-section" class="max-w-6xl mx-auto px-4 py-4">
+    <div class="glass rounded-3xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-bold text-lg">Canlı Bakı Xəritəsi</h2>
+          <p class="text-xs text-slate-400">Markerin üstünə klikləyib maşını birbaşa xəritədən bron edə bilərsən.</p>
+        </div>
+        <span class="flex items-center gap-1.5 text-xs text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 6 maşın aktivdir
+        </span>
+      </div>
+      <div id="map" class="dark-map w-full h-[360px] rounded-2xl z-10 border border-slate-800"></div>
+    </div>
+  </section>
+
+  <!-- Maşın Kartları -->
+  <section id="cars" class="max-w-6xl mx-auto px-4 py-8">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-      <h2 class="text-xl font-bold">Hazırda Yaxınlıqdakı Maşınlar</h2>
+      <h2 class="text-xl font-bold">Mövcud Maşınlar</h2>
       <div id="locationFilters" class="flex flex-wrap gap-2"></div>
     </div>
     <div id="carsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
   </section>
 
-  <!-- Qiymət Kalkulyatoru -->
-  <section class="max-w-5xl mx-auto px-4 py-8">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+  <!-- Kalkulyator -->
+  <section class="max-w-6xl mx-auto px-4 py-4">
+    <div class="glass rounded-3xl p-6">
       <h2 class="text-lg font-bold mb-1">Gediş Kalkulyatoru</h2>
-      <p class="text-xs text-slate-400 mb-4">Neçə dəqiqə sürəcəyini seç, təxmini qiyməti dərhal gör.</p>
-      <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <p class="text-xs text-slate-400 mb-5">Təxmini vaxtı seç, qiyməti dərhal hesabla (yanacaq və parkinq daxildir).</p>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-5">
         <div class="flex-1">
-          <input id="minutesRange" type="range" min="10" max="180" step="5" value="30" class="w-full accent-emerald-500">
-          <div class="flex justify-between text-xs text-slate-400 mt-1">
+          <input id="minutesRange" type="range" min="10" max="180" step="5" value="30" class="w-full accent-emerald-400">
+          <div class="flex justify-between text-xs text-slate-400 mt-1.5">
             <span>10 dəq</span>
             <span id="minutesLabel" class="text-emerald-400 font-bold text-sm">30 dəqiqə</span>
             <span>3 saat</span>
           </div>
         </div>
-        <div class="bg-slate-950 border border-slate-800 rounded-xl px-5 py-3 text-center min-w-[160px]">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl px-6 py-3 text-center min-w-[170px]">
           <span class="text-xs text-slate-400 block">Təxmini Məbləğ</span>
-          <span id="priceLabel" class="text-2xl font-extrabold text-emerald-400">7.50 ₼</span>
+          <span id="priceLabel" class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">7.50 ₼</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Rezervasiya Modalı -->
-  <div id="modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-30 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6">
-      <h3 id="modalTitle" class="text-lg font-bold">Maşını Bron Et</h3>
-      <p id="modalSub" class="text-xs text-slate-400 mt-1 mb-4"></p>
+  <!-- Bron Modalı -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 border-slate-700">
+      <h3 id="modalTitle" class="text-xl font-bold">Maşını Bron Et</h3>
+      <p id="modalSub" class="text-xs text-emerald-400 mt-1 mb-4"></p>
       <form id="bookingForm" class="space-y-3">
-        <input required type="text" placeholder="Ad və Soyad" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
-        <input required type="tel" placeholder="Telefon (+994...)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+        <input id="userName" required type="text" placeholder="Ad və Soyad" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+        <input required type="tel" placeholder="Telefon (+994...)" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
         <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800">Ləğv et</button>
-          <button type="submit" class="flex-1 py-2 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-sm hover:bg-emerald-400">Təsdiqlə</button>
+          <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-slate-700 text-sm hover:bg-slate-800 transition">Ləğv et</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold text-sm hover:opacity-90 transition">Təsdiqlə</button>
         </div>
       </form>
-      <p id="successMsg" class="hidden mt-4 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 text-center">
-        Uğurla bron edildi! Maşın 15 dəqiqə sizin üçün saxlanılıb.
-      </p>
     </div>
   </div>
 
-  <footer class="text-center text-xs text-slate-500 py-8 border-t border-slate-900 mt-6">
-    DriveAZ — Komanda Layihəsi Demo Prototipi (2026)
+  <footer class="text-center text-xs text-slate-500 py-8 border-t border-slate-900 mt-8">
+    DriveAZ — Komanda Layihəsi • Bakı Carsharing Prototipi (2026)
   </footer>
 
   <script>
     const cars = [
-      { id: 1, name: "Hyundai i20", area: "28 May", rate: 0.25, fuel: "82%", type: "Benzin" },
-      { id: 2, name: "Kia Rio", area: "Elmlər", rate: 0.25, fuel: "64%", type: "Benzin" },
-      { id: 3, name: "BYD Seagull", area: "Gənclik", rate: 0.22, fuel: "91%", type: "Elektrik" },
-      { id: 4, name: "Toyota Corolla", area: "28 May", rate: 0.30, fuel: "75%", type: "Hibrid" },
-      { id: 5, name: "BYD Dolphin", area: "İçərişəhər", rate: 0.28, fuel: "88%", type: "Elektrik" },
-      { id: 6, name: "Hyundai Accent", area: "Elmlər", rate: 0.24, fuel: "55%", type: "Benzin" }
+      { id: 1, name: "Hyundai i20", area: "28 May", rate: 0.25, fuel: 82, type: "Benzin", coords: [40.3792, 49.8489] },
+      { id: 2, name: "Kia Rio", area: "Elmlər", rate: 0.25, fuel: 64, type: "Benzin", coords: [40.3756, 49.8147] },
+      { id: 3, name: "BYD Seagull", area: "Gənclik", rate: 0.22, fuel: 91, type: "Elektrik", coords: [40.4001, 49.8527] },
+      { id: 4, name: "Toyota Corolla", area: "28 May", rate: 0.30, fuel: 75, type: "Hibrid", coords: [40.3765, 49.8535] },
+      { id: 5, name: "BYD Dolphin", area: "İçərişəhər", rate: 0.28, fuel: 88, type: "Elektrik", coords: [40.3661, 49.8372] },
+      { id: 6, name: "Hyundai Accent", area: "Elmlər", rate: 0.24, fuel: 55, type: "Benzin", coords: [40.3728, 49.8190] }
     ];
 
+    // Xəritəni qur (Bakı mərkəzi)
+    const map = L.map("map").setView([40.380, 49.840], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(map);
+
+    cars.forEach(c => {
+      const marker = L.circleMarker(c.coords, {
+        radius: 9, fillColor: "#10b981", color: "#020617", weight: 2, fillOpacity: 0.95
+      }).addTo(map);
+      marker.bindPopup(`
+        <div class="text-xs space-y-1">
+          <div class="font-bold text-sm text-emerald-400">${c.name}</div>
+          <div>${c.area} • ${c.type} (${c.fuel}%)</div>
+          <div class="font-semibold">${c.rate.toFixed(2)} ₼ / dəq</div>
+          <button onclick="openModal('${c.name}', '${c.area}', ${c.rate})" class="mt-2 w-full bg-emerald-400 text-slate-950 font-bold py-1 px-2 rounded">Bron et</button>
+        </div>
+      `);
+    });
+
+    // Filtrlər və kartlar
     const areas = ["Hamısı", ...new Set(cars.map(c => c.area))];
     let activeArea = "Hamısı";
-
     const filtersEl = document.getElementById("locationFilters");
     const gridEl = document.getElementById("carsGrid");
 
     function renderFilters() {
       filtersEl.innerHTML = areas.map(a => `
-        <button onclick="setArea('${a}')" class="px-3 py-1 rounded-full text-xs border transition ${
-          a === activeArea ? 'bg-emerald-500 text-slate-950 border-emerald-500 font-semibold' : 'border-slate-700 text-slate-300 hover:border-slate-500'
+        <button onclick="setArea('${a}')" class="px-3.5 py-1.5 rounded-full text-xs border transition ${
+          a === activeArea ? 'bg-emerald-400 text-slate-950 border-emerald-400 font-bold' : 'border-slate-700 text-slate-300 hover:border-slate-500'
         }">${a}</button>
       `).join("");
     }
-
-    function setArea(a) {
-      activeArea = a;
-      renderFilters();
-      renderCars();
-    }
+    function setArea(a) { activeArea = a; renderFilters(); renderCars(); }
 
     function renderCars() {
       const list = activeArea === "Hamısı" ? cars : cars.filter(c => c.area === activeArea);
-      gridEl.innerHTML = list.map(c => `
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+      gridEl.innerHTML = list.map(c => {
+        const barColor = c.fuel >= 75 ? "bg-emerald-400" : c.fuel >= 50 ? "bg-amber-400" : "bg-red-400";
+        return `
+        <div class="glass rounded-2xl p-5 flex flex-col justify-between hover:border-emerald-400/40 transition">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-emerald-400">${c.area}</span>
-              <span class="text-xs text-slate-400">${c.type} • ${c.fuel}</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300 font-medium">${c.area}</span>
+              <span class="text-xs text-slate-400">${c.type}</span>
             </div>
-            <h3 class="font-bold text-lg mt-3">${c.name}</h3>
-            <p class="text-sm text-slate-400 mt-1"><span class="text-slate-100 font-semibold">${c.rate.toFixed(2)} ₼</span> / dəqiqə</p>
+            <h3 class="font-bold text-xl mt-3">${c.name}</h3>
+            <p class="text-sm text-slate-400 mt-0.5"><span class="text-white font-bold">${c.rate.toFixed(2)} ₼</span> / dəqiqə</p>
+            <!-- Doluluq zolağı -->
+            <div class="mt-4">
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                <span>${c.type === "Elektrik" ? "Batareya" : "Yanacaq"}</span>
+                <span>${c.fuel}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="${barColor} h-full rounded-full" style="width: ${c.fuel}%"></div>
+              </div>
+            </div>
           </div>
-          <button onclick="openModal('${c.name}', '${c.area}', ${c.rate})" class="mt-4 w-full py-2 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-sm font-semibold transition">
+          <button onclick="openModal('${c.name}', '${c.area}', ${c.rate})" class="mt-5 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-400 hover:text-slate-950 text-sm font-bold transition">
             Bron et
           </button>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
     // Kalkulyator
     const range = document.getElementById("minutesRange");
-    const minLabel = document.getElementById("minutesLabel");
-    const priceLabel = document.getElementById("priceLabel");
     range.oninput = () => {
       const m = Number(range.value);
-      minLabel.textContent = `${m} dəqiqə`;
-      priceLabel.textContent = `${(m * 0.25).toFixed(2)} ₼`;
+      document.getElementById("minutesLabel").textContent = `${m} dəqiqə`;
+      document.getElementById("priceLabel").textContent = `${(m * 0.25).toFixed(2)} ₼`;
     };
 
-    // Modal
+    // Modal & Canlı 15 Dəqiqəlik Taymer
+    let selectedCar = "";
+    let timerId = null;
     const modal = document.getElementById("modal");
-    const form = document.getElementById("bookingForm");
-    const successMsg = document.getElementById("successMsg");
 
     function openModal(name, area, rate) {
+      selectedCar = `${name} (${area})`;
       document.getElementById("modalTitle").textContent = name;
       document.getElementById("modalSub").textContent = `Yer: ${area} • Tarif: ${rate.toFixed(2)} ₼/dəq`;
-      form.classList.remove("hidden");
-      successMsg.classList.add("hidden");
       modal.classList.remove("hidden");
     }
     function closeModal() { modal.classList.add("hidden"); }
 
-    form.onsubmit = (e) => {
+    document.getElementById("bookingForm").onsubmit = (e) => {
       e.preventDefault();
-      form.classList.add("hidden");
-      successMsg.classList.remove("hidden");
-      setTimeout(closeModal, 2200);
+      closeModal();
+      const user = document.getElementById("userName").value;
+      document.getElementById("activeCarText").textContent = `${selectedCar} — ${user} adına saxlanılıb`;
+      document.getElementById("activeBanner").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      let secs = 15 * 60;
+      clearInterval(timerId);
+      const updateTimer = () => {
+        const m = String(Math.floor(secs / 60)).padStart(2, "0");
+        const s = String(secs % 60).padStart(2, "0");
+        document.getElementById("countdown").textContent = `${m}:${s}`;
+        if (secs > 0) secs--; else cancelBooking();
+      };
+      updateTimer();
+      timerId = setInterval(updateTimer, 1000);
     };
+
+    function cancelBooking() {
+      clearInterval(timerId);
+      document.getElementById("activeBanner").classList.add("hidden");
+    }
 
     renderFilters();
     renderCars();
